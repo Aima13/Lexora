@@ -172,8 +172,8 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
 
     setState(() => _isListening = true);
     await _speech.listen(
-      localeId: _voiceLocale().replaceAll('-', '_'),
       listenOptions: stt.SpeechListenOptions(
+        localeId: _voiceLocale().replaceAll('-', '_'),
         partialResults: true,
         cancelOnError: true,
       ),
