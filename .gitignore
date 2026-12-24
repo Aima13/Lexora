@@ -19,3 +19,6 @@ uploads/
 **/.idea/
 **/*.iml
 **/local.properties
+
+# Large local design reference bundle (optional to omit from repo)
+Lexora mobile app design.html

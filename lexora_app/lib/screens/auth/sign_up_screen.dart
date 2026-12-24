@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import '../../core/lexora_theme.dart';
+import '../../providers/auth_provider.dart';
+import '../../widgets/lexora_components.dart';
+
+class SignUpScreen extends StatefulWidget {
+  final VoidCallback onSignedUp;
+  const SignUpScreen({super.key, required this.onSignedUp});
+
+  @override
+  State<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _SignUpScreenState extends State<SignUpScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
+  final _confirmCtrl = TextEditingController();
+  bool _obscure = true;
+  bool _acceptTerms = false;
+  String? _termsError;
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _passCtrl.dispose();
+    _confirmCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    setState(() => _termsError = null);
+    if (!_formKey.currentState!.validate()) return;
+    if (!_acceptTerms) {
+      setState(() => _termsError = 'Accept the Terms and Privacy Policy to continue.');
+      return;
+    }
+
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.register(
+      fullName: _nameCtrl.text,
+      email: _emailCtrl.text,
+      password: _passCtrl.text,
+      acceptTerms: _acceptTerms,
+    );
+    if (ok && mounted) {
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      widget.onSignedUp();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    return Scaffold(
+      backgroundColor: LexoraColors.canvas,
+      appBar: AppBar(title: const Text('Create Account')),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Start your case file',
+                  style: GoogleFonts.manrope(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: LexoraColors.navy,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Create a private account to organize your documents and timeline.',
+                  style: GoogleFonts.inter(fontSize: 13.5, color: LexoraColors.textMuted),
+                ),
+                const SizedBox(height: 20),
+                if (auth.error != null) ...[
+                  LexoraFeedbackBanner.error(auth.error!),
+                  const SizedBox(height: 16),
+                ],
+                Text('Full name', style: Theme.of(context).textTheme.labelMedium),
+                const SizedBox(height: 6),
+                TextFormField(
+                  controller: _nameCtrl,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(hintText: 'Ayesha Khan'),
+                  validator: (v) {
+                    if (v == null || v.trim().length < 2) return 'Enter your full name.';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                Text('Email', style: Theme.of(context).textTheme.labelMedium),
+                const SizedBox(height: 6),
+                TextFormField(
+                  controller: _emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(hintText: 'you@example.com'),
+                  validator: (v) {
+                    if (v == null || !v.contains('@') || !v.contains('.')) {
+                      return 'Enter a complete email address.';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                Text('Password', style: Theme.of(context).textTheme.labelMedium),
+                const SizedBox(height: 6),
+                TextFormField(
+                  controller: _passCtrl,
+                  obscureText: _obscure,
+                  decoration: InputDecoration(
+                    hintText: 'At least 8 characters',
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                        color: LexoraColors.textMuted,
+                      ),
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                    ),
+                  ),
+                  validator: (v) {
+                    if (v == null || v.length < 8) return 'Use at least 8 characters.';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                Text('Confirm password', style: Theme.of(context).textTheme.labelMedium),
+                const SizedBox(height: 6),
+                TextFormField(
+                  controller: _confirmCtrl,
+                  obscureText: _obscure,
+                  decoration: const InputDecoration(hintText: 'Re-enter password'),
+                  validator: (v) {
+                    if (v != _passCtrl.text) return 'Passwords don’t match.';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 10),
+                CheckboxListTile(
+                  value: _acceptTerms,
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  activeColor: LexoraColors.navy,
+                  title: Text(
+                    'I accept the Terms and Privacy Policy',
+                    style: GoogleFonts.inter(fontSize: 13, color: LexoraColors.textPrimary),
+                  ),
+                  onChanged: (v) => setState(() => _acceptTerms = v ?? false),
+                ),
+                if (_termsError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text(
+                      _termsError!,
+                      style: GoogleFonts.inter(fontSize: 12, color: LexoraColors.danger),
+                    ),
+                  ),
+                const SizedBox(height: 10),
+                ElevatedButton(
+                  onPressed: auth.loading ? null : _submit,
+                  child: auth.loading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Create Account'),
+                ),
+                const SizedBox(height: 12),
+                Center(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(
+                      'Already have an account? Sign in',
+                      style: GoogleFonts.inter(
+                        color: LexoraColors.navy,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

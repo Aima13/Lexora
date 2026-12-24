@@ -1,0 +1,31 @@
+name: lexora_app
+description: "Lexora — AI-Powered Legal Case Preparation & Evidence Intelligence Platform"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.5
+  dio: ^5.8.0+1
+  flutter_secure_storage: ^9.2.4
+  shared_preferences: ^2.5.3
+  google_fonts: ^6.2.1
+  file_picker: ^10.1.9
+  image_picker: ^1.1.2
+  intl: ^0.20.2
+  path_provider: ^2.1.5
+  open_filex: ^4.7.0
+  share_plus: ^10.1.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
