@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../core/lexora_theme.dart';
 import '../../providers/case_provider.dart';
@@ -27,6 +28,44 @@ class _NewCaseScreenState extends State<NewCaseScreen> {
   final _outcomeCtrl = TextEditingController();
 
   String _category = 'rental';
+  DateTimeRange? _selectedRange;
+
+  Future<void> _pickDateRange() async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(now.year + 2),
+      initialDateRange: _selectedRange ??
+          DateTimeRange(
+            start: now.subtract(const Duration(days: 30)),
+            end: now,
+          ),
+      helpText: 'Select dispute time period',
+      saveText: 'Apply',
+      builder: (ctx, child) => Theme(
+        data: Theme.of(ctx).copyWith(
+          colorScheme: const ColorScheme.light(
+            primary: LexoraColors.navy,
+            onPrimary: Colors.white,
+            secondary: LexoraColors.gold,
+            surface: LexoraColors.surface,
+            onSurface: LexoraColors.textPrimary,
+          ),
+        ),
+        child: child!,
+      ),
+    );
+    if (picked != null && mounted) {
+      final fmt = DateFormat('d MMM yyyy');
+      setState(() {
+        _selectedRange = picked;
+        _timePeriodCtrl.text = picked.start.isAtSameMomentAs(picked.end)
+            ? fmt.format(picked.start)
+            : '${fmt.format(picked.start)} – ${fmt.format(picked.end)}';
+      });
+    }
+  }
 
   static const _categories = [
     ('rental', 'Rental dispute'),
@@ -215,7 +254,24 @@ class _NewCaseScreenState extends State<NewCaseScreen> {
               const SizedBox(height: 6),
               TextField(
                 controller: _timePeriodCtrl,
-                decoration: const InputDecoration(hintText: 'e.g. Oct 2025 – Sep 2026'),
+                readOnly: true,
+                onTap: _pickDateRange,
+                decoration: InputDecoration(
+                  hintText: 'Tap to pick start & end dates',
+                  prefixIcon: const Icon(Icons.calendar_today_outlined, size: 19, color: LexoraColors.navy),
+                  suffixIcon: _timePeriodCtrl.text.isNotEmpty
+                      ? IconButton(
+                          tooltip: 'Clear dates',
+                          icon: const Icon(Icons.close, size: 18, color: LexoraColors.textMuted),
+                          onPressed: () {
+                            setState(() {
+                              _selectedRange = null;
+                              _timePeriodCtrl.clear();
+                            });
+                          },
+                        )
+                      : const Icon(Icons.arrow_drop_down, color: LexoraColors.textMuted),
+                ),
               ),
               const SizedBox(height: 16),
               Text('Desired outcome', style: Theme.of(context).textTheme.labelMedium),
