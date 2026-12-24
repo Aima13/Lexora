@@ -1,0 +1,21 @@
+# Secrets & local env
+.env
+**/.env
+*.key
+*.jks
+*.keystore
+
+# Node
+node_modules/
+**/node_modules/
+uploads/
+**/uploads/
+*.log
+
+# Flutter / Android build outputs
+**/build/
+**/.dart_tool/
+**/.flutter-plugins*
+**/.idea/
+**/*.iml
+**/local.properties
