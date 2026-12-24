@@ -28,7 +28,25 @@ const userSchema = new mongoose.Schema(
     },
     language: {
       type: String,
+      enum: ['English', 'Urdu'],
       default: 'English',
+    },
+    phone: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 30,
+    },
+    city: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 60,
+    },
+    accountType: {
+      type: String,
+      enum: ['individual', 'small_business'],
+      default: 'individual',
     },
     notificationsEnabled: {
       type: Boolean,
@@ -78,6 +96,9 @@ userSchema.methods.toSafeJSON = function () {
     email: this.email,
     role: this.role,
     language: this.language,
+    phone: this.phone || '',
+    city: this.city || '',
+    accountType: this.accountType || 'individual',
     notificationsEnabled: this.notificationsEnabled,
     isDemoAccount: this.isDemoAccount,
     subscription: this.subscription,

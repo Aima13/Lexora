@@ -10,6 +10,7 @@ import '../cases/new_case_screen.dart';
 import '../documents/global_documents_screen.dart';
 import '../monetization/lawyer_review_screen.dart';
 import '../monetization/pricing_screen.dart';
+import 'edit_profile_screen.dart';
 import 'lexora_assistant_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
@@ -37,7 +38,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      _HomeTab(onOpenCases: () => setState(() => _index = 1)),
+      _HomeTab(
+        onOpenCases: () => setState(() => _index = 1),
+        onSignedOut: widget.onSignedOut,
+      ),
       const _MyCasesTab(),
       const GlobalDocumentsScreen(),
       ProfileScreen(onSignedOut: widget.onSignedOut),
@@ -93,18 +97,182 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
 class _HomeTab extends StatelessWidget {
   final VoidCallback onOpenCases;
-  const _HomeTab({required this.onOpenCases});
+  final VoidCallback onSignedOut;
+  const _HomeTab({required this.onOpenCases, required this.onSignedOut});
 
-  String _greeting() {
+  String _greeting(bool isUrdu) {
     final hour = DateTime.now().hour;
+    if (isUrdu) {
+      if (hour < 12) return 'صبح بخیر';
+      if (hour < 17) return 'دوپہر بخیر';
+      return 'شام بخیر';
+    }
     if (hour < 12) return 'Good morning';
     if (hour < 17) return 'Good afternoon';
     return 'Good evening';
   }
 
+  void _openQuickAccountSheet(BuildContext context) {
+    final auth = context.read<AuthProvider>();
+    final user = auth.user;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: LexoraColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: LexoraColors.navy,
+                    child: Text(
+                      (user?.firstName.isNotEmpty == true ? user!.firstName[0] : 'L').toUpperCase(),
+                      style: GoogleFonts.manrope(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          user?.fullName ?? 'Account',
+                          style: GoogleFonts.manrope(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: LexoraColors.navy,
+                          ),
+                        ),
+                        Text(
+                          user?.email ?? '',
+                          style: GoogleFonts.inter(fontSize: 12.5, color: LexoraColors.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: LexoraColors.goldSoft,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: LexoraColors.gold.withValues(alpha: 0.45)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.workspace_premium_outlined, size: 18, color: LexoraColors.navy),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        user?.planDisplay ?? 'Free plan for 10 days',
+                        style: GoogleFonts.inter(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: LexoraColors.navy,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.edit_outlined, color: LexoraColors.navy),
+                title: const Text('Edit profile'),
+                subtitle: Text(
+                  user?.city.isNotEmpty == true
+                      ? '${user!.city} · ${user.accountType == "small_business" ? "Small business" : "Individual"}'
+                      : 'Name, phone, city & account type',
+                  style: GoogleFonts.inter(fontSize: 11.5),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+                  );
+                },
+              ),
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.language, color: LexoraColors.navy),
+                title: const Text('Language mode'),
+                subtitle: Text(user?.languageDisplay ?? 'English', style: GoogleFonts.inter(fontSize: 11.5)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  showLanguageModeSheet(context);
+                },
+              ),
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.auto_awesome, color: LexoraColors.gold),
+                title: const Text('Lexora AI Assistant'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const LexoraAssistantScreen()),
+                  );
+                },
+              ),
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.credit_card_outlined, color: LexoraColors.navy),
+                title: const Text('Plans & billing'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const PricingScreen()),
+                  );
+                },
+              ),
+              const Divider(),
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.logout, color: LexoraColors.danger),
+                title: Text(
+                  'Log out',
+                  style: GoogleFonts.inter(
+                    color: LexoraColors.danger,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  await auth.logout();
+                  if (context.mounted) {
+                    context.read<CaseProvider>().clear();
+                    onSignedOut();
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().user;
+    final isUrdu = user?.isUrdu == true;
     final casesProv = context.watch<CaseProvider>();
     final cases = casesProv.cases;
     final primaryCase = cases.isNotEmpty ? cases.first : null;
@@ -114,52 +282,112 @@ class _HomeTab extends StatelessWidget {
         color: LexoraColors.navy,
         onRefresh: () => casesProv.loadDashboard(),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 88),
           children: [
             LexoraBrandHeader(
               markSize: 32,
               fontSize: 18,
-              trailing: Stack(
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  IconButton(
-                    tooltip: 'Notifications',
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const NotificationsScreen()),
-                      );
-                    },
-                    icon: const Icon(Icons.notifications_none, color: LexoraColors.navy),
+                  Stack(
+                    children: [
+                      IconButton(
+                        tooltip: 'Notifications',
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+                          );
+                        },
+                        icon: const Icon(Icons.notifications_none, color: LexoraColors.navy),
+                      ),
+                      if (casesProv.unreadNotificationCount > 0)
+                        Positioned(
+                          right: 10,
+                          top: 10,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: LexoraColors.gold,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                  if (casesProv.unreadNotificationCount > 0)
-                    Positioned(
-                      right: 10,
-                      top: 10,
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          color: LexoraColors.gold,
-                          shape: BoxShape.circle,
+                  const SizedBox(width: 4),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () => _openQuickAccountSheet(context),
+                    child: CircleAvatar(
+                      radius: 17,
+                      backgroundColor: LexoraColors.navy,
+                      child: Text(
+                        (user?.firstName.isNotEmpty == true ? user!.firstName[0] : 'L').toUpperCase(),
+                        style: GoogleFonts.manrope(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13.5,
                         ),
                       ),
                     ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 18),
             Text(
-              '${_greeting()}, ${user?.firstName ?? "there"}',
+              '${_greeting(isUrdu)}, ${user?.firstName ?? "there"}',
               style: GoogleFonts.manrope(
                 fontSize: 24,
                 fontWeight: FontWeight.w800,
                 color: LexoraColors.navy,
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              user?.planDisplay ?? 'Free plan',
-              style: GoogleFonts.inter(fontSize: 12.5, color: LexoraColors.textMuted),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: LexoraColors.goldSoft,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: LexoraColors.gold.withValues(alpha: 0.45)),
+                  ),
+                  child: Text(
+                    user?.planDisplay ?? 'Free plan for 10 days',
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: LexoraColors.navy,
+                    ),
+                  ),
+                ),
+                InkWell(
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: () => showLanguageModeSheet(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: LexoraColors.surface,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: LexoraColors.border),
+                    ),
+                    child: Text(
+                      user?.languageDisplay ?? 'English',
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: LexoraColors.textMuted,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 18),
             if (casesProv.error != null) ...[

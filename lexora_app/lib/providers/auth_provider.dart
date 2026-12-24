@@ -116,12 +116,18 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> updateProfile({
     String? fullName,
     String? language,
+    String? phone,
+    String? city,
+    String? accountType,
     bool? notificationsEnabled,
   }) async {
     try {
       final data = await _api.putJson('/auth/me', {
         if (fullName != null) 'fullName': fullName,
         if (language != null) 'language': language,
+        if (phone != null) 'phone': phone,
+        if (city != null) 'city': city,
+        if (accountType != null) 'accountType': accountType,
         if (notificationsEnabled != null) 'notificationsEnabled': notificationsEnabled,
       });
       _user = LexoraUser.fromJson(Map<String, dynamic>.from(data['user'] as Map));

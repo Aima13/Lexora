@@ -125,7 +125,10 @@ router.put('/me', requireAuth, async (req, res, next) => {
   try {
     const updateSchema = z.object({
       fullName: z.string().trim().min(2).max(120).optional(),
-      language: z.string().trim().min(2).max(40).optional(),
+      language: z.enum(['English', 'Urdu']).optional(),
+      phone: z.string().trim().max(30).optional(),
+      city: z.string().trim().max(60).optional(),
+      accountType: z.enum(['individual', 'small_business']).optional(),
       notificationsEnabled: z.boolean().optional(),
     });
     const parsed = updateSchema.safeParse(req.body);
@@ -138,6 +141,9 @@ router.put('/me', requireAuth, async (req, res, next) => {
 
     if (parsed.data.fullName !== undefined) req.user.fullName = parsed.data.fullName;
     if (parsed.data.language !== undefined) req.user.language = parsed.data.language;
+    if (parsed.data.phone !== undefined) req.user.phone = parsed.data.phone;
+    if (parsed.data.city !== undefined) req.user.city = parsed.data.city;
+    if (parsed.data.accountType !== undefined) req.user.accountType = parsed.data.accountType;
     if (parsed.data.notificationsEnabled !== undefined) {
       req.user.notificationsEnabled = parsed.data.notificationsEnabled;
     }

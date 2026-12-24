@@ -7,36 +7,88 @@ import '../../providers/auth_provider.dart';
 import '../../providers/case_provider.dart';
 import '../../widgets/lexora_components.dart';
 import '../monetization/pricing_screen.dart';
+import 'edit_profile_screen.dart';
+
+/// Shared Language Mode selector dialog (English + Urdu) used from both Home and Profile.
+Future<void> showLanguageModeSheet(BuildContext context) async {
+  final auth = context.read<AuthProvider>();
+  final current = auth.user?.language == 'Urdu' ? 'Urdu' : 'English';
+
+  await showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: LexoraColors.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Language mode / زبان منتخب کریں',
+              style: GoogleFonts.manrope(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: LexoraColors.navy,
+              ),
+            ),
+            const SizedBox(height: 12),
+            ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: BorderSide(
+                  color: current == 'English' ? LexoraColors.navy : LexoraColors.border,
+                ),
+              ),
+              leading: const Icon(Icons.language, color: LexoraColors.navy),
+              title: Text(
+                'English',
+                style: GoogleFonts.manrope(fontWeight: FontWeight.w700, color: LexoraColors.navy),
+              ),
+              subtitle: const Text('Default interface language'),
+              trailing: current == 'English'
+                  ? const Icon(Icons.check_circle, color: LexoraColors.success)
+                  : null,
+              onTap: () async {
+                Navigator.pop(ctx);
+                await auth.updateProfile(language: 'English');
+              },
+            ),
+            const SizedBox(height: 10),
+            ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: BorderSide(
+                  color: current == 'Urdu' ? LexoraColors.navy : LexoraColors.border,
+                ),
+              ),
+              leading: const Icon(Icons.translate, color: LexoraColors.gold),
+              title: Text(
+                'اردو (Urdu)',
+                style: GoogleFonts.manrope(fontWeight: FontWeight.w700, color: LexoraColors.navy),
+              ),
+              subtitle: const Text('اردو زبان میں خوش آمدید اور لیبلز'),
+              trailing: current == 'Urdu'
+                  ? const Icon(Icons.check_circle, color: LexoraColors.success)
+                  : null,
+              onTap: () async {
+                Navigator.pop(ctx);
+                await auth.updateProfile(language: 'Urdu');
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
 
 class ProfileScreen extends StatelessWidget {
   final VoidCallback onSignedOut;
   const ProfileScreen({super.key, required this.onSignedOut});
-
-  Future<void> _editName(BuildContext context, String current) async {
-    final ctrl = TextEditingController(text: current);
-    await showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Edit profile'),
-        content: TextField(
-          controller: ctrl,
-          decoration: const InputDecoration(labelText: 'Full name'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          TextButton(
-            onPressed: () async {
-              if (ctrl.text.trim().length >= 2) {
-                await context.read<AuthProvider>().updateProfile(fullName: ctrl.text.trim());
-              }
-              if (ctx.mounted) Navigator.pop(ctx);
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-  }
 
   Future<void> _editServerUrl(BuildContext context) async {
     final ctrl = TextEditingController(text: AppConfig.baseUrl);
@@ -72,13 +124,18 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
+    final subtitleMeta = [
+      if (user?.city.isNotEmpty == true) user!.city,
+      if (user?.phone.isNotEmpty == true) user!.phone,
+      if (user?.accountType == 'small_business') 'Small business' else 'Individual',
+    ].join(' · ');
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
         children: [
           Text(
-            'Profile',
+            user?.isUrdu == true ? 'پروفائل' : 'Profile',
             style: GoogleFonts.manrope(
               fontSize: 24,
               fontWeight: FontWeight.w800,
@@ -118,6 +175,13 @@ class ProfileScreen extends StatelessWidget {
                         user?.email ?? '',
                         style: GoogleFonts.inter(fontSize: 13, color: LexoraColors.textMuted),
                       ),
+                      if (subtitleMeta.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitleMeta,
+                          style: GoogleFonts.inter(fontSize: 11.5, color: LexoraColors.navyLight),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -131,16 +195,23 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 _ProfileRow(
                   icon: Icons.person_outline,
-                  title: 'Edit profile',
-                  subtitle: user?.fullName ?? 'Name and email',
-                  onTap: () => _editName(context, user?.fullName ?? ''),
+                  title: user?.isUrdu == true ? 'پروفائل میں ترمیم کریں' : 'Edit profile',
+                  subtitle: user?.isUrdu == true
+                      ? 'نام، فون، شہر، اکاؤنٹ قسم اور زبان'
+                      : 'Name, phone, city, account type & language',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+                    );
+                  },
                 ),
                 const Divider(),
                 _ProfileRow(
                   icon: Icons.language,
-                  title: 'Language',
-                  subtitle: user?.language ?? 'English',
-                  onTap: () {},
+                  title: user?.isUrdu == true ? 'زبان منتخب کریں' : 'Language mode',
+                  subtitle: user?.languageDisplay ?? 'English',
+                  onTap: () => showLanguageModeSheet(context),
                 ),
                 const Divider(),
                 SwitchListTile(
@@ -148,11 +219,15 @@ class ProfileScreen extends StatelessWidget {
                   activeThumbColor: LexoraColors.navy,
                   secondary: const Icon(Icons.notifications_none, color: LexoraColors.navy),
                   title: Text(
-                    'Notifications',
-                    style: GoogleFonts.manrope(fontWeight: FontWeight.w700, fontSize: 14.5, color: LexoraColors.navy),
+                    user?.isUrdu == true ? 'اطلاعات' : 'Notifications',
+                    style: GoogleFonts.manrope(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                      color: LexoraColors.navy,
+                    ),
                   ),
                   subtitle: Text(
-                    'Case reminders on',
+                    (user?.notificationsEnabled ?? true) ? 'Case reminders on' : 'Case reminders off',
                     style: GoogleFonts.inter(fontSize: 12.5, color: LexoraColors.textMuted),
                   ),
                   onChanged: (v) => auth.updateProfile(notificationsEnabled: v),
@@ -160,8 +235,8 @@ class ProfileScreen extends StatelessWidget {
                 const Divider(),
                 _ProfileRow(
                   icon: Icons.workspace_premium_outlined,
-                  title: 'Subscription',
-                  subtitle: user?.planDisplay ?? 'Free plan',
+                  title: user?.isUrdu == true ? 'سبسکرپشن' : 'Subscription',
+                  subtitle: user?.planDisplay ?? 'Free plan for 10 days',
                   onTap: () {
                     Navigator.push(
                       context,
@@ -179,7 +254,7 @@ class ProfileScreen extends StatelessWidget {
                 const Divider(),
                 _ProfileRow(
                   icon: Icons.delete_outline,
-                  title: 'Delete account',
+                  title: user?.isUrdu == true ? 'اکاؤنٹ حذف کریں' : 'Delete account',
                   subtitle: 'Asks for confirmation',
                   textColor: LexoraColors.danger,
                   onTap: () async {
@@ -222,7 +297,7 @@ class ProfileScreen extends StatelessWidget {
               }
             },
             icon: const Icon(Icons.logout, size: 18),
-            label: const Text('Log out'),
+            label: Text(user?.isUrdu == true ? 'لاگ آؤٹ' : 'Log out'),
           ),
         ],
       ),

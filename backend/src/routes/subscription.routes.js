@@ -12,10 +12,10 @@ const PLANS = [
   {
     id: 'free',
     serviceType: null,
-    name: 'Free',
-    description: '1 active case · 5 documents · basic intake & timeline',
+    name: 'Free plan (10 days)',
+    description: 'Free plan for 10 days · 1 active case · 5 documents · basic intake & timeline',
     pricePkr: 0,
-    period: '',
+    period: ' / 10 days',
   },
   {
     id: 'premium_plan',

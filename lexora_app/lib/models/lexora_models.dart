@@ -4,6 +4,9 @@ class LexoraUser {
   final String email;
   final String role;
   final String language;
+  final String phone;
+  final String city;
+  final String accountType;
   final bool notificationsEnabled;
   final String plan;
   final int extraDocumentCredits;
@@ -15,6 +18,9 @@ class LexoraUser {
     required this.email,
     required this.role,
     required this.language,
+    required this.phone,
+    required this.city,
+    required this.accountType,
     required this.notificationsEnabled,
     required this.plan,
     required this.extraDocumentCredits,
@@ -29,12 +35,19 @@ class LexoraUser {
       email: (j['email'] ?? '').toString(),
       role: (j['role'] ?? 'user').toString(),
       language: (j['language'] ?? 'English').toString(),
+      phone: (j['phone'] ?? '').toString(),
+      city: (j['city'] ?? '').toString(),
+      accountType: (j['accountType'] ?? 'individual').toString(),
       notificationsEnabled: j['notificationsEnabled'] != false,
       plan: (sub['plan'] ?? 'free').toString(),
       extraDocumentCredits: (sub['extraDocumentCredits'] as num?)?.toInt() ?? 0,
       isSandbox: sub['isSandbox'] != false,
     );
   }
+
+  bool get isUrdu => language.toLowerCase() == 'urdu';
+
+  String get languageDisplay => isUrdu ? 'اردو (Urdu)' : 'English';
 
   String get firstName {
     final parts = fullName.trim().split(' ');
@@ -48,7 +61,7 @@ class LexoraUser {
       case 'lawyer':
         return 'Lawyer plan';
       default:
-        return 'Free plan';
+        return isUrdu ? 'مفت پلان (10 دن کے لیے)' : 'Free plan for 10 days';
     }
   }
 }
