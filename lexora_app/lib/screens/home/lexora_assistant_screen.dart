@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../../core/api_client.dart';
 import '../../core/lexora_theme.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/case_provider.dart';
 import '../../widgets/lexora_components.dart';
 import '../cases/case_workspace_screen.dart';
@@ -23,8 +26,8 @@ class _AssistantMsg {
   });
 }
 
-/// Real Agentic AI Chatbot backed by `POST /api/assistant/chat`.
-/// Displays every backend tool call executed by the agent (cases, KB, analysis, creation).
+/// Real Agentic AI Chatbot with Voice Assistant (Speech-to-Text + Text-to-Speech)
+/// backed by `POST /api/assistant/chat`.
 class LexoraAssistantScreen extends StatefulWidget {
   const LexoraAssistantScreen({super.key});
 
@@ -36,11 +39,19 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
   final _msgCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
 
+  final stt.SpeechToText _speech = stt.SpeechToText();
+  final FlutterTts _tts = FlutterTts();
+
+  bool _speechReady = false;
+  bool _isListening = false;
+  bool _voiceRepliesEnabled = true;
+  bool _isSpeaking = false;
+
   final List<_AssistantMsg> _messages = [
     _AssistantMsg(
       role: 'assistant',
       content:
-          'Hi! I’m your Lexora Agentic AI Assistant. I can inspect your active cases, search Pakistan legal frameworks, run your case analysis pipeline, or even create a new case draft for you.\n\nWhat would you like help with today?',
+          'Hi! I’m your Lexora Agentic AI Assistant. You can type or tap the mic to speak. I can inspect your active cases, search Pakistan legal frameworks, run your case analysis pipeline, or create a new case draft for you.\n\nWhat would you like help with today?',
     ),
   ];
 
@@ -55,10 +66,130 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    _initVoice();
+  }
+
+  Future<void> _initVoice() async {
+    try {
+      await _tts.setSpeechRate(0.5);
+      await _tts.setPitch(1.0);
+      _tts.setStartHandler(() {
+        if (mounted) setState(() => _isSpeaking = true);
+      });
+      _tts.setCompletionHandler(() {
+        if (mounted) setState(() => _isSpeaking = false);
+      });
+      _tts.setCancelHandler(() {
+        if (mounted) setState(() => _isSpeaking = false);
+      });
+      _tts.setErrorHandler((_) {
+        if (mounted) setState(() => _isSpeaking = false);
+      });
+    } catch (_) {}
+
+    try {
+      final available = await _speech.initialize(
+        onStatus: (status) {
+          if (status == 'done' || status == 'notListening') {
+            if (mounted) setState(() => _isListening = false);
+          }
+        },
+        onError: (err) {
+          if (mounted) {
+            setState(() {
+              _isListening = false;
+              _error = 'Voice input unavailable: ${err.errorMsg}';
+            });
+          }
+        },
+      );
+      if (mounted) setState(() => _speechReady = available);
+    } catch (_) {
+      if (mounted) setState(() => _speechReady = false);
+    }
+  }
+
+  @override
   void dispose() {
+    _speech.stop();
+    _tts.stop();
     _msgCtrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
+  }
+
+  String _voiceLocale() {
+    final isUrdu = context.read<AuthProvider>().user?.isUrdu == true;
+    return isUrdu ? 'ur-PK' : 'en-US';
+  }
+
+  Future<void> _speak(String text) async {
+    try {
+      await _tts.stop();
+      await _tts.setLanguage(_voiceLocale());
+      final clean = text
+          .replaceAll(RegExp(r'[*_`#]'), '')
+          .replaceAll('•', ', ');
+      await _tts.speak(clean);
+    } catch (_) {}
+  }
+
+  Future<void> _toggleListen() async {
+    setState(() => _error = null);
+    if (_isListening) {
+      await _speech.stop();
+      setState(() => _isListening = false);
+      return;
+    }
+
+    await _tts.stop();
+
+    if (!_speechReady) {
+      final ok = await _speech.initialize(
+        onStatus: (status) {
+          if (status == 'done' || status == 'notListening') {
+            if (mounted) setState(() => _isListening = false);
+          }
+        },
+        onError: (err) {
+          if (mounted) {
+            setState(() {
+              _isListening = false;
+              _error = 'Voice input error: ${err.errorMsg}';
+            });
+          }
+        },
+      );
+      if (!mounted) return;
+      if (!ok) {
+        setState(() => _error = 'Microphone permission denied or speech recognition unavailable on this device.');
+        return;
+      }
+      _speechReady = true;
+    }
+
+    setState(() => _isListening = true);
+    await _speech.listen(
+      localeId: _voiceLocale().replaceAll('-', '_'),
+      listenOptions: stt.SpeechListenOptions(
+        partialResults: true,
+        cancelOnError: true,
+      ),
+      onResult: (result) {
+        if (!mounted) return;
+        setState(() {
+          _msgCtrl.text = result.recognizedWords;
+          _msgCtrl.selection = TextSelection.fromPosition(
+            TextPosition(offset: _msgCtrl.text.length),
+          );
+        });
+        if (result.finalResult && _msgCtrl.text.trim().isNotEmpty) {
+          setState(() => _isListening = false);
+        }
+      },
+    );
   }
 
   void _scrollToBottom() {
@@ -77,6 +208,13 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
     final text = (preset ?? _msgCtrl.text).trim();
     if (text.isEmpty || _sending) return;
 
+    if (_isListening) {
+      await _speech.stop();
+      setState(() => _isListening = false);
+    }
+    await _tts.stop();
+
+    if (!mounted) return;
     final caseProvider = context.read<CaseProvider>();
     final history = _messages
         .map((m) => {'role': m.role, 'content': m.content})
@@ -99,14 +237,14 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
       final createdId = data['createdCaseId']?.toString();
+      final reply = (data['reply'] ?? '').toString();
       final nextSuggestions = ((data['suggestedPrompts'] as List?) ?? [])
           .map((e) => e.toString())
           .where((s) => s.isNotEmpty)
           .toList();
 
-      if (createdId != null && createdId.isNotEmpty) {
-        await caseProvider.loadDashboard();
-      } else if (tools.any((t) => t['tool'] == 'run_case_analysis')) {
+      if ((createdId != null && createdId.isNotEmpty) ||
+          tools.any((t) => t['tool'] == 'run_case_analysis')) {
         await caseProvider.loadDashboard();
       }
 
@@ -114,7 +252,7 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
       setState(() {
         _messages.add(_AssistantMsg(
           role: 'assistant',
-          content: (data['reply'] ?? '').toString(),
+          content: reply,
           tools: tools,
           createdCaseId: createdId,
           aiMode: data['aiMode']?.toString(),
@@ -123,6 +261,9 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
           _suggestions = nextSuggestions;
         }
       });
+      if (_voiceRepliesEnabled && reply.isNotEmpty) {
+        _speak(reply);
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _error = e.toString());
@@ -142,28 +283,48 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
           children: [
             const LexoraLogoMark(size: 28),
             const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Lexora AI Assistant',
-                  style: GoogleFonts.manrope(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: LexoraColors.navy,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Ask AI',
+                    style: GoogleFonts.manrope(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: LexoraColors.navy,
+                    ),
                   ),
-                ),
-                Text(
-                  'Agentic case preparation · Not legal advice',
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    color: LexoraColors.textMuted,
+                  Text(
+                    _isListening
+                        ? 'Listening...'
+                        : _isSpeaking
+                            ? 'Speaking...'
+                            : 'Agentic & voice assistant',
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      color: _isListening ? LexoraColors.danger : LexoraColors.textMuted,
+                      fontWeight: _isListening ? FontWeight.w600 : FontWeight.w400,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: _voiceRepliesEnabled ? 'Mute voice replies' : 'Speak replies aloud',
+            onPressed: () {
+              if (_isSpeaking) _tts.stop();
+              setState(() => _voiceRepliesEnabled = !_voiceRepliesEnabled);
+            },
+            icon: Icon(
+              _voiceRepliesEnabled ? Icons.volume_up_outlined : Icons.volume_off_outlined,
+              color: _voiceRepliesEnabled ? LexoraColors.navy : LexoraColors.textMuted,
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -282,8 +443,39 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
                             height: 1.48,
                           ),
                         ),
+                        if (!isUser) ...[
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(6),
+                              onTap: () => _isSpeaking ? _tts.stop() : _speak(m.content),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      _isSpeaking ? Icons.stop_circle_outlined : Icons.volume_up_outlined,
+                                      size: 15,
+                                      color: LexoraColors.textMuted,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      _isSpeaking ? 'Stop' : 'Listen',
+                                      style: GoogleFonts.inter(
+                                        fontSize: 11.5,
+                                        color: LexoraColors.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                         if (m.createdCaseId != null && m.createdCaseId!.isNotEmpty) ...[
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 10),
                           SizedBox(
                             width: double.infinity,
                             child: OutlinedButton.icon(
@@ -339,13 +531,26 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
           SafeArea(
             top: false,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               decoration: const BoxDecoration(
                 color: LexoraColors.surface,
                 border: Border(top: BorderSide(color: LexoraColors.border)),
               ),
               child: Row(
                 children: [
+                  IconButton.filled(
+                    tooltip: _isListening ? 'Stop listening' : 'Speak your question',
+                    style: IconButton.styleFrom(
+                      backgroundColor: _isListening ? LexoraColors.danger : LexoraColors.goldSoft,
+                    ),
+                    onPressed: _sending ? null : _toggleListen,
+                    icon: Icon(
+                      _isListening ? Icons.mic : Icons.mic_none,
+                      color: _isListening ? Colors.white : LexoraColors.navy,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: TextField(
                       controller: _msgCtrl,
@@ -353,8 +558,10 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
                       maxLines: 4,
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _send(),
-                      decoration: const InputDecoration(
-                        hintText: 'Ask Lexora AI to check cases, laws, or draft a case...',
+                      decoration: InputDecoration(
+                        hintText: _isListening
+                            ? 'Listening... speak now'
+                            : 'Type or tap mic to ask Lexora AI...',
                         isDense: true,
                       ),
                     ),

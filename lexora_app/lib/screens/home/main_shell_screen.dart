@@ -347,47 +347,24 @@ class _HomeTab extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: LexoraColors.goldSoft,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: LexoraColors.gold.withValues(alpha: 0.45)),
-                  ),
-                  child: Text(
-                    user?.planDisplay ?? 'Free plan for 10 days',
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: LexoraColors.navy,
-                    ),
-                  ),
-                ),
-                InkWell(
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: LexoraColors.goldSoft,
                   borderRadius: BorderRadius.circular(6),
-                  onTap: () => showLanguageModeSheet(context),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: LexoraColors.surface,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: LexoraColors.border),
-                    ),
-                    child: Text(
-                      user?.languageDisplay ?? 'English',
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: LexoraColors.textMuted,
-                      ),
-                    ),
+                  border: Border.all(color: LexoraColors.gold.withValues(alpha: 0.45)),
+                ),
+                child: Text(
+                  user?.planDisplay ?? 'Free plan for 10 days',
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: LexoraColors.navy,
                   ),
                 ),
-              ],
+              ),
             ),
             const SizedBox(height: 18),
             if (casesProv.error != null) ...[
@@ -475,54 +452,6 @@ class _HomeTab extends StatelessWidget {
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            LexoraSurfaceBox(
-              color: LexoraColors.goldSoft,
-              padding: const EdgeInsets.all(14),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LexoraAssistantScreen()),
-                ).then((_) => casesProv.loadDashboard());
-              },
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: LexoraColors.navy,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.auto_awesome, color: LexoraColors.gold, size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Lexora AI Assistant',
-                          style: GoogleFonts.manrope(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: LexoraColors.navy,
-                          ),
-                        ),
-                        Text(
-                          'Ask questions, inspect cases, search laws & run AI agents',
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            color: LexoraColors.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right, color: LexoraColors.navy),
                 ],
               ),
             ),
