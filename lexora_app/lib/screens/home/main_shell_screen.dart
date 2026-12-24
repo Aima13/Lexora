@@ -50,11 +50,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
               backgroundColor: LexoraColors.navy,
               foregroundColor: Colors.white,
               onPressed: () {
+                final caseProvider = context.read<CaseProvider>();
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const LexoraAssistantScreen()),
                 ).then((_) {
-                  if (mounted) context.read<CaseProvider>().loadDashboard();
+                  if (mounted) caseProvider.loadDashboard();
                 });
               },
               icon: const Icon(Icons.auto_awesome, color: LexoraColors.gold, size: 20),
