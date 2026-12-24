@@ -13,9 +13,11 @@ class AppConfig {
     defaultValue: '',
   );
 
-  /// Fallback URL used only for local testing when no --dart-define is supplied.
-  /// Can be changed live inside the app via Server Settings (e.g. for physical phone on LAN or HTTPS tunnel).
-  static const String defaultDevUrl = 'http://192.168.18.245:5000/api';
+  /// Default deployed HTTPS backend on Railway (works anywhere without laptop/USB).
+  /// Can still be overridden at build time via --dart-define=API_BASE_URL=...
+  /// or changed live inside the app via Server Settings.
+  static const String defaultDevUrl =
+      'https://lexora-production-20103897.up.railway.app/api';
 
   static String _activeBaseUrl = envBaseUrl.isNotEmpty ? envBaseUrl : defaultDevUrl;
 
