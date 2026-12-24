@@ -10,6 +10,7 @@ import '../cases/new_case_screen.dart';
 import '../documents/global_documents_screen.dart';
 import '../monetization/lawyer_review_screen.dart';
 import '../monetization/pricing_screen.dart';
+import 'lexora_assistant_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
 
@@ -44,6 +45,25 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
     return Scaffold(
       body: pages[_index],
+      floatingActionButton: _index == 0
+          ? FloatingActionButton.extended(
+              backgroundColor: LexoraColors.navy,
+              foregroundColor: Colors.white,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LexoraAssistantScreen()),
+                ).then((_) {
+                  if (mounted) context.read<CaseProvider>().loadDashboard();
+                });
+              },
+              icon: const Icon(Icons.auto_awesome, color: LexoraColors.gold, size: 20),
+              label: Text(
+                'Ask AI',
+                style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+              ),
+            )
+          : null,
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: LexoraColors.border)),
@@ -226,6 +246,54 @@ class _HomeTab extends StatelessWidget {
                       ),
                     ),
                   ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            LexoraSurfaceBox(
+              color: LexoraColors.goldSoft,
+              padding: const EdgeInsets.all(14),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LexoraAssistantScreen()),
+                ).then((_) => casesProv.loadDashboard());
+              },
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: LexoraColors.navy,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.auto_awesome, color: LexoraColors.gold, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Lexora AI Assistant',
+                          style: GoogleFonts.manrope(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: LexoraColors.navy,
+                          ),
+                        ),
+                        Text(
+                          'Ask questions, inspect cases, search laws & run AI agents',
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: LexoraColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, color: LexoraColors.navy),
                 ],
               ),
             ),

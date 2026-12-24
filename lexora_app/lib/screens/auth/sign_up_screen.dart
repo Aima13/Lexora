@@ -53,6 +53,24 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
   }
 
+  Widget _requiredLabel(BuildContext context, String text) {
+    return RichText(
+      text: TextSpan(
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: LexoraColors.textPrimary,
+            ),
+        children: [
+          TextSpan(text: text),
+          const TextSpan(
+            text: ' *',
+            style: TextStyle(color: LexoraColors.danger, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -80,12 +98,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   'Create a private account to organize your documents and timeline.',
                   style: GoogleFonts.inter(fontSize: 13.5, color: LexoraColors.textMuted),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 8),
+                Text(
+                  '* Required field',
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: LexoraColors.danger,
+                  ),
+                ),
+                const SizedBox(height: 16),
                 if (auth.error != null) ...[
                   LexoraFeedbackBanner.error(auth.error!),
                   const SizedBox(height: 16),
                 ],
-                Text('Full name', style: Theme.of(context).textTheme.labelMedium),
+                _requiredLabel(context, 'Full name'),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _nameCtrl,
@@ -97,7 +124,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   },
                 ),
                 const SizedBox(height: 14),
-                Text('Email', style: Theme.of(context).textTheme.labelMedium),
+                _requiredLabel(context, 'Email'),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _emailCtrl,
@@ -111,7 +138,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   },
                 ),
                 const SizedBox(height: 14),
-                Text('Password', style: Theme.of(context).textTheme.labelMedium),
+                _requiredLabel(context, 'Password'),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _passCtrl,
@@ -132,7 +159,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   },
                 ),
                 const SizedBox(height: 14),
-                Text('Confirm password', style: Theme.of(context).textTheme.labelMedium),
+                _requiredLabel(context, 'Confirm password'),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _confirmCtrl,
@@ -149,9 +176,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   activeColor: LexoraColors.navy,
-                  title: Text(
-                    'I accept the Terms and Privacy Policy',
-                    style: GoogleFonts.inter(fontSize: 13, color: LexoraColors.textPrimary),
+                  title: RichText(
+                    text: TextSpan(
+                      style: GoogleFonts.inter(fontSize: 13, color: LexoraColors.textPrimary),
+                      children: const [
+                        TextSpan(text: 'I accept the Terms and Privacy Policy'),
+                        TextSpan(
+                          text: ' *',
+                          style: TextStyle(color: LexoraColors.danger, fontWeight: FontWeight.w800),
+                        ),
+                      ],
+                    ),
                   ),
                   onChanged: (v) => setState(() => _acceptTerms = v ?? false),
                 ),

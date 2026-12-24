@@ -16,6 +16,7 @@ const reportsRoutes = require('./routes/reports.routes');
 const reviewsRoutes = require('./routes/reviews.routes');
 const subscriptionRoutes = require('./routes/subscription.routes');
 const notificationsRoutes = require('./routes/notifications.routes');
+const assistantRoutes = require('./routes/assistant.routes');
 
 const app = express();
 
@@ -76,6 +77,7 @@ app.use('/api', reportsRoutes);
 app.use('/api', reviewsRoutes);
 app.use('/api', subscriptionRoutes);
 app.use('/api/notifications', notificationsRoutes);
+app.use('/api/assistant', assistantRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
