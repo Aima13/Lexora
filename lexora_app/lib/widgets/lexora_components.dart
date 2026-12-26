@@ -33,9 +33,9 @@ class _LexoraLogoPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100.0;
     final bgPaint = Paint()
-      ..color = inverted ? LexoraColors.gold : LexoraColors.cardDark;
+      ..color = inverted ? LexoraColors.gold : LexoraColors.deepBlack;
 
-    // Rounded background rect (22% radius matches design) with subtle gold rim on dark
+    // Rounded background rect (22% radius) with crisp burnished-gold border on obsidian black
     final rrect = RRect.fromRectAndRadius(
       Rect.fromLTWH(0, 0, size.width, size.height),
       Radius.circular(size.width * 0.22),
@@ -45,9 +45,9 @@ class _LexoraLogoPainter extends CustomPainter {
       canvas.drawRRect(
         rrect,
         Paint()
-          ..color = LexoraColors.gold.withValues(alpha: 0.55)
+          ..color = LexoraColors.gold.withValues(alpha: 0.72)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(1.0, size.width * 0.025),
+          ..strokeWidth = math.max(1.2, size.width * 0.028),
       );
     }
 
@@ -68,7 +68,7 @@ class _LexoraLogoPainter extends CustomPainter {
                 : 7.2;
 
     final strokePaint = Paint()
-      ..color = LexoraColors.gold
+      ..color = inverted ? LexoraColors.onGold : LexoraColors.goldBright
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeUnits * s
       ..strokeCap = StrokeCap.round

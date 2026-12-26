@@ -6,10 +6,9 @@ import '../../providers/auth_provider.dart';
 import '../../widgets/law_watermark_background.dart';
 import '../../widgets/lexora_components.dart';
 
-/// Bespoke Black & Sovereign Gold Welcome screen:
-/// Subtle gold law motifs over obsidian black, golden halo around the Concept 2 law mark,
-/// editorial serif headline ("Your Legal Companion"), burnished gold "Get Started",
-/// and gold-bordered "Already have an account? Sign in".
+/// Clean Black & Sovereign Gold Welcome screen:
+/// Subtle gold law motifs over obsidian black, bare Concept 2 gold law logo
+/// (no outer circle), editorial serif headline, "Get Started", and "Already have an account? Sign in".
 class SplashScreen extends StatefulWidget {
   final VoidCallback onAuthenticated;
   final VoidCallback onGetStarted;
@@ -59,14 +58,14 @@ class _SplashScreenState extends State<SplashScreen> {
               center: const Alignment(0, -0.25),
               radius: 0.85,
               colors: [
-                LexoraColors.gold.withValues(alpha: 0.14),
+                LexoraColors.gold.withValues(alpha: 0.12),
                 LexoraColors.canvas.withValues(alpha: 0.0),
               ],
             ),
           ),
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(28, 22, 28, 30),
+              padding: const EdgeInsets.fromLTRB(28, 22, 28, 32),
               child: Column(
                 children: [
                   Row(
@@ -82,48 +81,11 @@ class _SplashScreenState extends State<SplashScreen> {
                           color: LexoraColors.goldBright,
                         ),
                       ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: LexoraColors.goldSoft,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: LexoraColors.gold.withValues(alpha: 0.4),
-                          ),
-                        ),
-                        child: Text(
-                          'Pakistan',
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: LexoraColors.goldBright,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                   const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: LexoraColors.cardDark,
-                      border: Border.all(
-                        color: LexoraColors.gold.withValues(alpha: 0.45),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: LexoraColors.gold.withValues(alpha: 0.18),
-                          blurRadius: 42,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    child: const LexoraLogoMark(size: 104),
-                  ),
-                  const SizedBox(height: 30),
+                  const LexoraLogoMark(size: 112),
+                  const SizedBox(height: 28),
                   Text(
                     'Your Legal\nCompanion',
                     textAlign: TextAlign.center,
@@ -143,17 +105,6 @@ class _SplashScreenState extends State<SplashScreen> {
                       color: LexoraColors.textMuted,
                       height: 1.5,
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: const [
-                      _GoldChip(Icons.auto_awesome, 'Agentic AI'),
-                      _GoldChip(Icons.document_scanner_outlined, 'OCR Intel'),
-                      _GoldChip(Icons.mic_none, 'Voice Ask AI'),
-                    ],
                   ),
                   const Spacer(),
                   if (_checking)
@@ -185,54 +136,12 @@ class _SplashScreenState extends State<SplashScreen> {
                       onPressed: widget.onSignIn,
                       child: const Text('Already have an account? Sign in'),
                     ),
-                    const SizedBox(height: 14),
-                    Text(
-                      'Case preparation & legal information — not legal advice.',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
-                        fontSize: 11.2,
-                        color: LexoraColors.textMuted,
-                      ),
-                    ),
                   ],
                 ],
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _GoldChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  const _GoldChip(this.icon, this.label);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-      decoration: BoxDecoration(
-        color: LexoraColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: LexoraColors.gold.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13.5, color: LexoraColors.goldBright),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: GoogleFonts.inter(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: LexoraColors.textPrimary,
-            ),
-          ),
-        ],
       ),
     );
   }
