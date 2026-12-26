@@ -17,7 +17,49 @@ class GlobalDocumentsScreen extends StatefulWidget {
 }
 
 class _GlobalDocumentsScreenState extends State<GlobalDocumentsScreen> {
+  final _searchCtrl = TextEditingController();
+  String _selectedFilter = 'all';
   bool _uploading = false;
+
+  static const _filters = [
+    ('all', 'All'),
+    ('agreements', 'Agreements'),
+    ('receipts', 'Receipts'),
+    ('whatsapp', 'WhatsApp'),
+    ('photos', 'Photos'),
+    ('needs_review', 'Needs review'),
+  ];
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  List<LexoraDocument> _applyFilter(List<LexoraDocument> docs) {
+    final q = _searchCtrl.text.trim().toLowerCase();
+    return docs.where((d) {
+      final matchesQuery = q.isEmpty ||
+          d.originalFileName.toLowerCase().contains(q) ||
+          d.documentCategory.toLowerCase().contains(q) ||
+          (d.caseTitle ?? '').toLowerCase().contains(q);
+      if (!matchesQuery) return false;
+      switch (_selectedFilter) {
+        case 'agreements':
+          return d.documentCategory == 'rental_agreement' || d.documentCategory == 'contract';
+        case 'receipts':
+          return d.documentCategory == 'payment_receipt';
+        case 'whatsapp':
+          return d.documentCategory == 'whatsapp_screenshot' || d.documentCategory == 'email';
+        case 'photos':
+          return d.documentCategory == 'property_photo' || d.fileType == 'image';
+        case 'needs_review':
+          return d.processingStatus == 'needs_review' || d.processingStatus == 'failed';
+        default:
+          return true;
+      }
+    }).toList();
+  }
 
   Future<void> _pickAndUpload(String source) async {
     final cases = context.read<CaseProvider>().cases;
@@ -96,27 +138,83 @@ class _GlobalDocumentsScreenState extends State<GlobalDocumentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final docs = context.watch<CaseProvider>().allDocuments;
+    final allDocs = context.watch<CaseProvider>().allDocuments;
+    final docs = _applyFilter(allDocs);
+
     return SafeArea(
       child: RefreshIndicator(
-        color: LexoraColors.navy,
+        color: LexoraColors.gold,
         onRefresh: () => context.read<CaseProvider>().loadAllDocuments(),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
           children: [
             Text(
-              'Documents',
-              style: GoogleFonts.manrope(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: LexoraColors.navy,
+              'Evidence Vault',
+              style: GoogleFonts.playfairDisplay(
+                fontSize: 26,
+                fontWeight: FontWeight.w700,
+                color: LexoraColors.obsidian,
               ),
             ),
+            const SizedBox(height: 2),
+            Text(
+              '${allDocs.length} file(s) across your cases',
+              style: GoogleFonts.inter(fontSize: 12.5, color: LexoraColors.textMuted),
+            ),
             const SizedBox(height: 14),
+            // Search Bar (inspired by screenshot 3)
+            TextField(
+              controller: _searchCtrl,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: 'Search documents, receipts, or cases...',
+                prefixIcon: const Icon(Icons.search_rounded, color: LexoraColors.goldBright),
+                suffixIcon: _searchCtrl.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close, size: 18),
+                        onPressed: () {
+                          _searchCtrl.clear();
+                          setState(() {});
+                        },
+                      )
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Horizontal Filter Chips ("All", "Agreements", "Receipts", ...)
+            SizedBox(
+              height: 36,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: _filters.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, i) {
+                  final f = _filters[i];
+                  final active = _selectedFilter == f.$1;
+                  return ChoiceChip(
+                    label: Text(f.$2),
+                    selected: active,
+                    selectedColor: LexoraColors.gold,
+                    backgroundColor: LexoraColors.surface,
+                    side: BorderSide(
+                      color: active ? LexoraColors.gold : LexoraColors.border,
+                    ),
+                    labelStyle: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                      color: active ? LexoraColors.onGold : LexoraColors.textPrimary,
+                    ),
+                    onSelected: (_) => setState(() => _selectedFilter = f.$1),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
                   child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44)),
                     onPressed: _uploading ? null : () => _pickAndUpload('file'),
                     icon: const Icon(Icons.upload_file, size: 18),
                     label: const Text('Upload file'),
@@ -125,6 +223,7 @@ class _GlobalDocumentsScreenState extends State<GlobalDocumentsScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
                     onPressed: _uploading ? null : () => _pickAndUpload('camera'),
                     icon: const Icon(Icons.camera_alt_outlined, size: 18),
                     label: const Text('Scan photo'),
@@ -139,8 +238,11 @@ class _GlobalDocumentsScreenState extends State<GlobalDocumentsScreen> {
             const SizedBox(height: 18),
             if (docs.isEmpty)
               LexoraSurfaceBox(
+                radius: 14,
                 child: Text(
-                  'No documents uploaded yet. Upload rental agreements, payment receipts, contracts, or WhatsApp screenshots.',
+                  allDocs.isEmpty
+                      ? 'No documents uploaded yet. Upload rental agreements, payment receipts, contracts, or WhatsApp screenshots.'
+                      : 'No documents match your search or selected filter.',
                   style: GoogleFonts.inter(fontSize: 13.5, color: LexoraColors.textMuted),
                 ),
               )
@@ -171,36 +273,42 @@ class DocumentTile extends StatelessWidget {
       case 'failed':
         return LexoraColors.danger;
       default:
-        return LexoraColors.navyLight;
+        return LexoraColors.goldBright;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final initial = doc.originalFileName.isNotEmpty ? doc.originalFileName[0].toUpperCase() : 'D';
     return LexoraSurfaceBox(
+      radius: 14,
+      padding: const EdgeInsets.all(14),
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => DocumentDetailScreen(document: doc),
-          ),
+          MaterialPageRoute(builder: (_) => DocumentDetailScreen(document: doc)),
         ).then((_) => onChanged?.call());
       },
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: LexoraColors.canvas,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: LexoraColors.border),
+              color: LexoraColors.goldSoft,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: LexoraColors.gold.withValues(alpha: 0.35)),
             ),
-            child: Icon(
-              doc.fileType == 'pdf' ? Icons.picture_as_pdf_outlined : Icons.image_outlined,
-              color: LexoraColors.navy,
-              size: 20,
+            child: Center(
+              child: Text(
+                initial,
+                style: GoogleFonts.playfairDisplay(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                  color: LexoraColors.goldBright,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -210,10 +318,12 @@ class DocumentTile extends StatelessWidget {
               children: [
                 Text(
                   doc.originalFileName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.manrope(
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    color: LexoraColors.navy,
+                    fontWeight: FontWeight.w700,
+                    color: LexoraColors.obsidian,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -221,12 +331,12 @@ class DocumentTile extends StatelessWidget {
                   '${doc.categoryLabel}${doc.caseTitle != null ? " · ${doc.caseTitle}" : ""}',
                   style: GoogleFonts.inter(fontSize: 12, color: LexoraColors.textMuted),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 5),
                 StatusDotLabel(label: doc.statusLabel, color: _statusColor()),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, size: 18, color: LexoraColors.textMuted),
+          const Icon(Icons.chevron_right_rounded, size: 19, color: LexoraColors.textMuted),
         ],
       ),
     );

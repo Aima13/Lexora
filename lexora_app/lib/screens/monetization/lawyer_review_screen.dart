@@ -172,7 +172,7 @@ class _LawyerReviewScreenState extends State<LawyerReviewScreen> {
                 ? const SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: LexoraColors.onGold),
                   )
                 : const Text('Submit Review Request'),
           ),

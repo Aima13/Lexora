@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/lexora_theme.dart';
@@ -32,16 +33,23 @@ class _LexoraLogoPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.width / 100.0;
     final bgPaint = Paint()
-      ..color = inverted ? LexoraColors.surface : LexoraColors.navy;
+      ..color = inverted ? LexoraColors.gold : LexoraColors.cardDark;
 
-    // Rounded background rect (22% radius matches design: 28.16 / 128)
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(0, 0, size.width, size.height),
-        Radius.circular(size.width * 0.22),
-      ),
-      bgPaint,
+    // Rounded background rect (22% radius matches design) with subtle gold rim on dark
+    final rrect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 0, size.width, size.height),
+      Radius.circular(size.width * 0.22),
     );
+    canvas.drawRRect(rrect, bgPaint);
+    if (!inverted) {
+      canvas.drawRRect(
+        rrect,
+        Paint()
+          ..color = LexoraColors.gold.withValues(alpha: 0.55)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.0, size.width * 0.025),
+      );
+    }
 
     // Inner artwork padded nicely (78% of container, centered)
     canvas.save();
@@ -144,11 +152,11 @@ class LexoraBrandHeader extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           'LEXORA',
-          style: GoogleFonts.manrope(
+          style: GoogleFonts.playfairDisplay(
             fontSize: fontSize,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             letterSpacing: fontSize * 0.22,
-            color: LexoraColors.navy,
+            color: LexoraColors.goldBright,
             height: 1.1,
           ),
         ),

@@ -1,76 +1,90 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Original Lexora LegalTech Design System:
-/// Warm parchment ivory canvas, deep midnight navy authority, antique bronze-gold
-/// accents, architectural rounded corners, and crisp hairline dividers.
+/// Lexora Sovereign Black & Gold LegalTech Design System:
+/// Crafted around deep obsidian-black surfaces (#0A0E14) paired with burnished
+/// courthouse gold (#C8A252 / #E4C580), warm champagne-ivory typography (#F4EFE6),
+/// and editorial serif display headings (Playfair Display + Inter).
 class LexoraColors {
-  static const Color obsidian = Color(0xFF101C32);
-  static const Color navy = Color(0xFF162846);
-  static const Color navyLight = Color(0xFF2B456F);
-  static const Color canvas = Color(0xFFF7F5F0);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceWarm = Color(0xFFFCFBF8);
-  static const Color border = Color(0xFFE3DFD5);
-  static const Color textPrimary = Color(0xFF182233);
-  static const Color textMuted = Color(0xFF636E80);
-  static const Color gold = Color(0xFFB38E4E);
-  static const Color goldBright = Color(0xFFD8BC84);
-  static const Color goldSoft = Color(0xFFF4EDE0);
-  static const Color success = Color(0xFF1F6A4A);
-  static const Color successSoft = Color(0xFFE7F3ED);
-  static const Color warning = Color(0xFF8E5A10);
-  static const Color warningSoft = Color(0xFFFBF2E1);
-  static const Color danger = Color(0xFFAA3838);
-  static const Color dangerSoft = Color(0xFFF9ECEC);
-  static const Color onNavyMuted = Color(0xFFCFD8E8);
+  // Core dark surfaces
+  static const Color deepBlack = Color(0xFF070A0F);
+  static const Color canvas = Color(0xFF0A0E14);
+  static const Color surface = Color(0xFF131922);
+  static const Color surfaceWarm = Color(0xFF1A2230);
+  static const Color cardDark = Color(0xFF161E2B);
+  static const Color border = Color(0xFF283244);
+
+  // Foreground / typography tokens (high contrast on obsidian black)
+  static const Color obsidian = Color(0xFFF4EFE6); // Primary display/title ink
+  static const Color textPrimary = Color(0xFFECE6DA); // Body ink
+  static const Color textMuted = Color(0xFF98A3B3); // Secondary muted ink
+  static const Color onNavyMuted = Color(0xFFA7B1C2);
+  static const Color onGold = Color(0xFF0A0E14); // Crisp dark ink on gold CTAs
+
+  // Sovereign Gold accent tokens (mapped to navy aliases so every screen stays cohesive)
+  static const Color navy = Color(0xFFC8A252);
+  static const Color navyLight = Color(0xFFE4C580);
+  static const Color gold = Color(0xFFC8A252);
+  static const Color goldBright = Color(0xFFE4C580);
+  static const Color goldSoft = Color(0xFF231D12);
+
+  // Semantic dark-tuned status colors
+  static const Color success = Color(0xFF4CC38A);
+  static const Color successSoft = Color(0xFF10281F);
+  static const Color warning = Color(0xFFE9AE4E);
+  static const Color warningSoft = Color(0xFF2A2010);
+  static const Color danger = Color(0xFFE26C6C);
+  static const Color dangerSoft = Color(0xFF2C1518);
 }
 
 class LexoraTheme {
-  static ThemeData light() {
-    final baseText = GoogleFonts.interTextTheme();
-    final headingFont = GoogleFonts.manrope();
+  static ThemeData light() => dark();
+
+  static ThemeData dark() {
+    final baseText = GoogleFonts.interTextTheme(ThemeData.dark().textTheme);
+    final serifFont = GoogleFonts.playfairDisplay();
 
     return ThemeData(
       useMaterial3: true,
+      brightness: Brightness.dark,
       scaffoldBackgroundColor: LexoraColors.canvas,
-      colorScheme: const ColorScheme.light(
-        primary: LexoraColors.navy,
-        onPrimary: Colors.white,
-        secondary: LexoraColors.gold,
-        onSecondary: LexoraColors.obsidian,
+      canvasColor: LexoraColors.canvas,
+      colorScheme: const ColorScheme.dark(
+        primary: LexoraColors.gold,
+        onPrimary: LexoraColors.onGold,
+        secondary: LexoraColors.goldBright,
+        onSecondary: LexoraColors.onGold,
         surface: LexoraColors.surface,
         onSurface: LexoraColors.textPrimary,
         error: LexoraColors.danger,
-        onError: Colors.white,
+        onError: LexoraColors.onGold,
       ),
       textTheme: baseText.copyWith(
-        displaySmall: headingFont.copyWith(
-          fontSize: 30,
-          fontWeight: FontWeight.w800,
+        displaySmall: serifFont.copyWith(
+          fontSize: 32,
+          fontWeight: FontWeight.w700,
           color: LexoraColors.obsidian,
-          letterSpacing: -0.5,
+          letterSpacing: -0.3,
+          height: 1.15,
+        ),
+        headlineMedium: serifFont.copyWith(
+          fontSize: 26,
+          fontWeight: FontWeight.w700,
+          color: LexoraColors.obsidian,
           height: 1.18,
         ),
-        headlineMedium: headingFont.copyWith(
-          fontSize: 24,
-          fontWeight: FontWeight.w800,
+        titleLarge: serifFont.copyWith(
+          fontSize: 21,
+          fontWeight: FontWeight.w700,
           color: LexoraColors.obsidian,
-          letterSpacing: -0.4,
           height: 1.2,
         ),
-        titleLarge: headingFont.copyWith(
-          fontSize: 19,
-          fontWeight: FontWeight.w800,
-          color: LexoraColors.obsidian,
-          letterSpacing: -0.2,
-        ),
-        titleMedium: headingFont.copyWith(
+        titleMedium: GoogleFonts.manrope(
           fontSize: 16,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           color: LexoraColors.obsidian,
         ),
-        titleSmall: headingFont.copyWith(
+        titleSmall: GoogleFonts.manrope(
           fontSize: 14,
           fontWeight: FontWeight.w700,
           color: LexoraColors.obsidian,
@@ -87,6 +101,11 @@ class LexoraTheme {
           color: LexoraColors.textMuted,
           height: 1.4,
         ),
+        labelMedium: GoogleFonts.inter(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: LexoraColors.obsidian,
+        ),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: LexoraColors.canvas,
@@ -94,17 +113,33 @@ class LexoraTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.manrope(
-          fontSize: 18.5,
-          fontWeight: FontWeight.w800,
+        iconTheme: const IconThemeData(color: LexoraColors.goldBright),
+        titleTextStyle: GoogleFonts.playfairDisplay(
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
           color: LexoraColors.obsidian,
-          letterSpacing: -0.2,
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: LexoraColors.surface,
+        titleTextStyle: GoogleFonts.playfairDisplay(
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+          color: LexoraColors.obsidian,
+        ),
+        contentTextStyle: GoogleFonts.inter(
+          fontSize: 13.5,
+          color: LexoraColors.textPrimary,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: LexoraColors.border),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: LexoraColors.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        fillColor: LexoraColors.surfaceWarm,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: LexoraColors.border),
@@ -115,57 +150,103 @@ class LexoraTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: LexoraColors.navy, width: 1.5),
+          borderSide: const BorderSide(color: LexoraColors.gold, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: LexoraColors.danger),
         ),
-        hintStyle: GoogleFonts.inter(fontSize: 14, color: LexoraColors.textMuted),
+        hintStyle: GoogleFonts.inter(fontSize: 13.5, color: LexoraColors.textMuted),
         labelStyle: GoogleFonts.inter(
           fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: LexoraColors.textPrimary,
+          fontWeight: FontWeight.w500,
+          color: LexoraColors.textMuted,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: LexoraColors.obsidian,
-          foregroundColor: Colors.white,
-          minimumSize: const Size(double.infinity, 48),
+          backgroundColor: LexoraColors.gold,
+          foregroundColor: LexoraColors.onGold,
+          minimumSize: const Size(double.infinity, 50),
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          textStyle: GoogleFonts.inter(fontSize: 14.5, fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          textStyle: GoogleFonts.inter(
+            fontSize: 14.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.1,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: LexoraColors.obsidian,
-          backgroundColor: LexoraColors.surface,
-          minimumSize: const Size(double.infinity, 48),
-          side: const BorderSide(color: LexoraColors.border, width: 1.2),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          foregroundColor: LexoraColors.goldBright,
+          backgroundColor: Colors.transparent,
+          minimumSize: const Size(double.infinity, 50),
+          side: BorderSide(color: LexoraColors.gold.withValues(alpha: 0.55), width: 1.2),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           textStyle: GoogleFonts.inter(fontSize: 14.5, fontWeight: FontWeight.w600),
         ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: LexoraColors.goldBright,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: LexoraColors.surfaceWarm,
+        selectedColor: LexoraColors.gold,
+        labelStyle: GoogleFonts.inter(fontSize: 12.5, color: LexoraColors.textPrimary),
+        secondaryLabelStyle: GoogleFonts.inter(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+          color: LexoraColors.onGold,
+        ),
+        side: const BorderSide(color: LexoraColors.border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        checkColor: WidgetStateProperty.all(LexoraColors.onGold),
+        fillColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.selected) ? LexoraColors.gold : Colors.transparent),
+        side: const BorderSide(color: LexoraColors.textMuted, width: 1.4),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.all(LexoraColors.onGold),
+        trackColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? LexoraColors.gold
+                : const Color(0xFF2E3746)),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       dividerTheme: const DividerThemeData(
         color: LexoraColors.border,
         thickness: 1,
         space: 1,
       ),
-      snackBarTheme: SnackBarThemeData(
-        backgroundColor: LexoraColors.obsidian,
-        contentTextStyle: GoogleFonts.inter(color: Colors.white, fontSize: 13.5),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      popupMenuTheme: PopupMenuThemeData(
+        color: LexoraColors.surface,
+        textStyle: GoogleFonts.inter(color: LexoraColors.textPrimary),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: LexoraColors.border),
+        ),
       ),
-      switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.all(Colors.white),
-        trackColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? LexoraColors.navy
-                : const Color(0xFFD5D1C7)),
-        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: LexoraColors.surface,
+        modalBackgroundColor: LexoraColors.surface,
+      ),
+      listTileTheme: const ListTileThemeData(
+        textColor: LexoraColors.textPrimary,
+        iconColor: LexoraColors.goldBright,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: LexoraColors.surfaceWarm,
+        contentTextStyle: GoogleFonts.inter(color: LexoraColors.obsidian, fontSize: 13.5),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: LexoraColors.gold.withValues(alpha: 0.45)),
+        ),
       ),
     );
   }

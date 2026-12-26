@@ -188,7 +188,7 @@ class _IntakeChatScreenState extends State<IntakeChatScreen> {
                             m.content,
                             style: GoogleFonts.inter(
                               fontSize: 14,
-                              color: isUser ? Colors.white : LexoraColors.textPrimary,
+                              color: isUser ? LexoraColors.onGold : LexoraColors.textPrimary,
                               height: 1.45,
                             ),
                           ),
@@ -230,9 +230,9 @@ class _IntakeChatScreenState extends State<IntakeChatScreen> {
                   ),
                   const SizedBox(width: 8),
                   IconButton.filled(
-                    style: IconButton.styleFrom(backgroundColor: LexoraColors.navy),
+                    style: IconButton.styleFrom(backgroundColor: LexoraColors.gold),
                     onPressed: _sending ? null : _send,
-                    icon: const Icon(Icons.send, color: Colors.white, size: 19),
+                    icon: const Icon(Icons.send, color: LexoraColors.onGold, size: 19),
                   ),
                 ],
               ),

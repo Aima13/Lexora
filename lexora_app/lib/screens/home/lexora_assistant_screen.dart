@@ -439,7 +439,7 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
                           m.content,
                           style: GoogleFonts.inter(
                             fontSize: 14,
-                            color: isUser ? Colors.white : LexoraColors.textPrimary,
+                            color: isUser ? LexoraColors.onGold : LexoraColors.textPrimary,
                             height: 1.48,
                           ),
                         ),
@@ -546,7 +546,7 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
                     onPressed: _sending ? null : _toggleListen,
                     icon: Icon(
                       _isListening ? Icons.mic : Icons.mic_none,
-                      color: _isListening ? Colors.white : LexoraColors.navy,
+                      color: _isListening ? LexoraColors.onGold : LexoraColors.goldBright,
                       size: 20,
                     ),
                   ),
@@ -568,9 +568,9 @@ class _LexoraAssistantScreenState extends State<LexoraAssistantScreen> {
                   ),
                   const SizedBox(width: 8),
                   IconButton.filled(
-                    style: IconButton.styleFrom(backgroundColor: LexoraColors.navy),
+                    style: IconButton.styleFrom(backgroundColor: LexoraColors.gold),
                     onPressed: _sending ? null : () => _send(),
-                    icon: const Icon(Icons.send, color: Colors.white, size: 19),
+                    icon: const Icon(Icons.send, color: LexoraColors.onGold, size: 19),
                   ),
                 ],
               ),

@@ -355,8 +355,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: LexoraColors.obsidian,
+              color: LexoraColors.cardDark,
               borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: LexoraColors.gold.withValues(alpha: 0.4)),
               boxShadow: [
                 BoxShadow(
                   color: LexoraColors.obsidian.withValues(alpha: 0.2),
@@ -389,7 +390,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: GoogleFonts.manrope(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                          color: LexoraColors.obsidian,
                         ),
                       ),
                       Text(
@@ -548,7 +549,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 14),
             LexoraSurfaceBox(
               radius: 22,
-              color: LexoraColors.goldBright,
+              color: LexoraColors.gold,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               onTap: () {
                 Navigator.push(
@@ -558,7 +559,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               },
               child: Row(
                 children: [
-                  const Icon(Icons.admin_panel_settings_rounded, color: LexoraColors.obsidian),
+                  const Icon(Icons.admin_panel_settings_rounded, color: LexoraColors.onGold),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -569,30 +570,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           style: GoogleFonts.manrope(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,
-                            color: LexoraColors.obsidian,
+                            color: LexoraColors.onGold,
                           ),
                         ),
                         Text(
-                          'Users, cases, reviews & sandbox payments',
+                          'Users, cases, reviews & payment proofs',
                           style: GoogleFonts.inter(
                             fontSize: 12,
-                            color: LexoraColors.obsidian.withValues(alpha: 0.78),
+                            color: LexoraColors.onGold.withValues(alpha: 0.78),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.arrow_forward_rounded, color: LexoraColors.obsidian),
+                  const Icon(Icons.arrow_forward_rounded, color: LexoraColors.onGold),
                 ],
               ),
             ),
           ],
           const SizedBox(height: 18),
-          // Rounded dark pill Log out button (matching screenshot 2)
+          // Rounded dark pill Log out button (with gold border & icon)
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: LexoraColors.obsidian,
-              minimumSize: const Size(double.infinity, 54),
+              backgroundColor: LexoraColors.cardDark,
+              foregroundColor: LexoraColors.obsidian,
+              side: BorderSide(color: LexoraColors.gold.withValues(alpha: 0.45)),
+              minimumSize: const Size(double.infinity, 52),
             ),
             onPressed: () async {
               await auth.logout();

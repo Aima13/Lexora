@@ -293,7 +293,7 @@ class _CaseWorkspaceScreenState extends State<CaseWorkspaceScreen>
               ? const SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  child: CircularProgressIndicator(strokeWidth: 2, color: LexoraColors.onGold),
                 )
               : const Icon(Icons.auto_awesome, size: 18),
           label: Text(prov.analyzing ? 'Running Lexora agents...' : 'Run AI Case Analysis'),

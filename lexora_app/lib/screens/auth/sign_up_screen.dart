@@ -197,17 +197,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         child: ChoiceChip(
                           label: const Center(child: Text('Individual')),
                           selected: _accountType == 'individual',
-                          selectedColor: LexoraColors.obsidian,
+                          selectedColor: LexoraColors.gold,
                           backgroundColor: LexoraColors.surface,
                           side: BorderSide(
                             color: _accountType == 'individual'
-                                ? LexoraColors.obsidian
+                                ? LexoraColors.gold
                                 : LexoraColors.border,
                           ),
                           labelStyle: GoogleFonts.inter(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             color: _accountType == 'individual'
-                                ? Colors.white
+                                ? LexoraColors.onGold
                                 : LexoraColors.textPrimary,
                           ),
                           onSelected: (_) => setState(() => _accountType = 'individual'),
@@ -218,17 +218,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         child: ChoiceChip(
                           label: const Center(child: Text('Small business')),
                           selected: _accountType == 'small_business',
-                          selectedColor: LexoraColors.obsidian,
+                          selectedColor: LexoraColors.gold,
                           backgroundColor: LexoraColors.surface,
                           side: BorderSide(
                             color: _accountType == 'small_business'
-                                ? LexoraColors.obsidian
+                                ? LexoraColors.gold
                                 : LexoraColors.border,
                           ),
                           labelStyle: GoogleFonts.inter(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                             color: _accountType == 'small_business'
-                                ? Colors.white
+                                ? LexoraColors.onGold
                                 : LexoraColors.textPrimary,
                           ),
                           onSelected: (_) => setState(() => _accountType = 'small_business'),
@@ -273,7 +273,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     value: _acceptTerms,
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
-                    activeColor: LexoraColors.obsidian,
+                    activeColor: LexoraColors.gold,
                     title: RichText(
                       text: TextSpan(
                         style: GoogleFonts.inter(fontSize: 13, color: LexoraColors.textPrimary),
@@ -305,7 +305,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: LexoraColors.onGold,
                             ),
                           )
                         : const Text('Create Account'),

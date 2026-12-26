@@ -234,7 +234,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: LexoraColors.onGold,
                           ),
                         )
                       : const Text('Sign In'),

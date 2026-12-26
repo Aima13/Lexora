@@ -14,7 +14,7 @@ class LawWatermarkBackground extends StatelessWidget {
   const LawWatermarkBackground({
     super.key,
     required this.child,
-    this.iconColor = LexoraColors.navy,
+    this.iconColor = LexoraColors.gold,
     this.opacity = 0.055,
   });
 

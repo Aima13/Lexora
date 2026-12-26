@@ -97,11 +97,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   children: [
                     CircleAvatar(
                       radius: 34,
-                      backgroundColor: LexoraColors.navy,
+                      backgroundColor: LexoraColors.gold,
                       child: Text(
                         (_nameCtrl.text.isNotEmpty ? _nameCtrl.text[0] : 'L').toUpperCase(),
                         style: GoogleFonts.manrope(
-                          color: Colors.white,
+                          color: LexoraColors.onGold,
                           fontWeight: FontWeight.w800,
                           fontSize: 26,
                         ),
@@ -194,7 +194,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       labelStyle: GoogleFonts.inter(
                         fontWeight: FontWeight.w600,
                         color: _accountType == 'individual'
-                            ? Colors.white
+                            ? LexoraColors.onGold
                             : LexoraColors.textPrimary,
                       ),
                       onSelected: (_) => setState(() => _accountType = 'individual'),
@@ -210,7 +210,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       labelStyle: GoogleFonts.inter(
                         fontWeight: FontWeight.w600,
                         color: _accountType == 'small_business'
-                            ? Colors.white
+                            ? LexoraColors.onGold
                             : LexoraColors.textPrimary,
                       ),
                       onSelected: (_) => setState(() => _accountType = 'small_business'),
@@ -232,7 +232,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       labelStyle: GoogleFonts.inter(
                         fontWeight: FontWeight.w600,
                         color: _language == 'English'
-                            ? Colors.white
+                            ? LexoraColors.onGold
                             : LexoraColors.textPrimary,
                       ),
                       onSelected: (_) => setState(() => _language = 'English'),
@@ -248,7 +248,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       labelStyle: GoogleFonts.inter(
                         fontWeight: FontWeight.w600,
                         color: _language == 'Urdu'
-                            ? Colors.white
+                            ? LexoraColors.onGold
                             : LexoraColors.textPrimary,
                       ),
                       onSelected: (_) => setState(() => _language = 'Urdu'),
@@ -265,7 +265,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: LexoraColors.onGold,
                         ),
                       )
                     : const Text('Save changes'),

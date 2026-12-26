@@ -9,7 +9,8 @@ import 'intake_chat_screen.dart';
 
 /// Two-step case creation matching `14_NewCase.html` and `15_NewCase2.html`.
 class NewCaseScreen extends StatefulWidget {
-  const NewCaseScreen({super.key});
+  final String initialCategory;
+  const NewCaseScreen({super.key, this.initialCategory = 'rental'});
 
   @override
   State<NewCaseScreen> createState() => _NewCaseScreenState();
@@ -27,8 +28,14 @@ class _NewCaseScreenState extends State<NewCaseScreen> {
   final _timePeriodCtrl = TextEditingController();
   final _outcomeCtrl = TextEditingController();
 
-  String _category = 'rental';
+  late String _category;
   DateTimeRange? _selectedRange;
+
+  @override
+  void initState() {
+    super.initState();
+    _category = widget.initialCategory;
+  }
 
   Future<void> _pickDateRange() async {
     final now = DateTime.now();
@@ -45,10 +52,10 @@ class _NewCaseScreenState extends State<NewCaseScreen> {
       saveText: 'Apply',
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: const ColorScheme.light(
-            primary: LexoraColors.navy,
-            onPrimary: Colors.white,
-            secondary: LexoraColors.gold,
+          colorScheme: const ColorScheme.dark(
+            primary: LexoraColors.gold,
+            onPrimary: LexoraColors.onGold,
+            secondary: LexoraColors.goldBright,
             surface: LexoraColors.surface,
             onSurface: LexoraColors.textPrimary,
           ),
@@ -196,12 +203,12 @@ class _NewCaseScreenState extends State<NewCaseScreen> {
                   return ChoiceChip(
                     label: Text(cat.$2),
                     selected: selected,
-                    selectedColor: LexoraColors.navy,
+                    selectedColor: LexoraColors.gold,
                     backgroundColor: LexoraColors.surface,
                     labelStyle: GoogleFonts.inter(
                       fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: selected ? Colors.white : LexoraColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                      color: selected ? LexoraColors.onGold : LexoraColors.textPrimary,
                     ),
                     side: BorderSide(
                       color: selected ? LexoraColors.navy : LexoraColors.border,
@@ -290,7 +297,7 @@ class _NewCaseScreenState extends State<NewCaseScreen> {
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: LexoraColors.onGold),
                       )
                     : const Text('Create Case'),
               ),

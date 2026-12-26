@@ -118,8 +118,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: LexoraColors.obsidian,
+                color: LexoraColors.cardDark,
                 borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: LexoraColors.gold.withValues(alpha: 0.5)),
               ),
               child: Text(
                 'ADMIN',
@@ -175,8 +176,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               child: _KpiCard(
                                 label: 'total cases',
                                 value: '${stats['cases'] ?? 0}',
-                                bg: LexoraColors.goldBright,
-                                fg: LexoraColors.obsidian,
+                                bg: LexoraColors.gold,
+                                fg: LexoraColors.onGold,
                               ),
                             ),
                           ],
@@ -188,9 +189,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               child: _KpiCard(
                                 label: 'documents',
                                 value: '${stats['documents'] ?? 0}',
-                                bg: LexoraColors.obsidian,
-                                fg: Colors.white,
-                                subColor: LexoraColors.onNavyMuted,
+                                bg: LexoraColors.cardDark,
+                                fg: LexoraColors.obsidian,
+                                subColor: LexoraColors.textMuted,
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -292,9 +293,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                         .toUpperCase(),
                                     style: TextStyle(
                                       fontWeight: FontWeight.w800,
-                                      color: u['role'] == 'admin'
-                                          ? LexoraColors.obsidian
-                                          : Colors.white,
+                                      color: LexoraColors.onGold,
                                     ),
                                   ),
                                 ),

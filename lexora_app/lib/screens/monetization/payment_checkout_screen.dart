@@ -146,9 +146,9 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: LexoraColors.navy,
+                color: LexoraColors.cardDark,
                 borderRadius: BorderRadius.circular(14),
-                border: const Border(left: BorderSide(color: LexoraColors.gold, width: 4)),
+                border: Border.all(color: LexoraColors.gold.withValues(alpha: 0.45)),
               ),
               child: Row(
                 children: [
@@ -161,7 +161,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                           style: GoogleFonts.manrope(
                             fontSize: 16.5,
                             fontWeight: FontWeight.w800,
-                            color: Colors.white,
+                            color: LexoraColors.obsidian,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -400,7 +400,7 @@ class _PaymentCheckoutScreenState extends State<PaymentCheckoutScreen> {
                   ? const SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: LexoraColors.onGold),
                     )
                   : const Text('Submit for Verification'),
             ),
