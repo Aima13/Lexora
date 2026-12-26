@@ -152,7 +152,7 @@ class LexoraBrandHeader extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           'LEXORA',
-          style: GoogleFonts.playfairDisplay(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: fontSize,
             fontWeight: FontWeight.w700,
             letterSpacing: fontSize * 0.22,

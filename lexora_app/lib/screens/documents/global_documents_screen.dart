@@ -149,8 +149,8 @@ class _GlobalDocumentsScreenState extends State<GlobalDocumentsScreen> {
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
           children: [
             Text(
-              'Evidence Vault',
-              style: GoogleFonts.playfairDisplay(
+              'My Documents',
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 26,
                 fontWeight: FontWeight.w700,
                 color: LexoraColors.obsidian,
@@ -303,7 +303,7 @@ class DocumentTile extends StatelessWidget {
             child: Center(
               child: Text(
                 initial,
-                style: GoogleFonts.playfairDisplay(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 19,
                   fontWeight: FontWeight.w700,
                   color: LexoraColors.goldBright,

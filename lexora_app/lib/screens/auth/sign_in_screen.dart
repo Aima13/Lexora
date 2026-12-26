@@ -252,19 +252,6 @@ class _SignInScreenState extends State<SignInScreen> {
                   },
                   child: const Text('Create Account'),
                 ),
-                const SizedBox(height: 20),
-                Text(
-                  'Note: Lexora provides case preparation and legal information only, not legal advice.',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(fontSize: 11.5, color: LexoraColors.textMuted),
-                ),
-                const SizedBox(height: 8),
-                Center(
-                  child: Text(
-                    'API: ${AppConfig.baseUrl}',
-                    style: GoogleFonts.inter(fontSize: 11, color: LexoraColors.textMuted),
-                  ),
-                ),
               ],
             ),
           ),

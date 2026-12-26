@@ -42,7 +42,7 @@ class LexoraTheme {
 
   static ThemeData dark() {
     final baseText = GoogleFonts.interTextTheme(ThemeData.dark().textTheme);
-    final serifFont = GoogleFonts.playfairDisplay();
+    final serifFont = GoogleFonts.plusJakartaSans();
 
     return ThemeData(
       useMaterial3: true,
@@ -114,7 +114,7 @@ class LexoraTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         iconTheme: const IconThemeData(color: LexoraColors.goldBright),
-        titleTextStyle: GoogleFonts.playfairDisplay(
+        titleTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 20,
           fontWeight: FontWeight.w700,
           color: LexoraColors.obsidian,
@@ -122,7 +122,7 @@ class LexoraTheme {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: LexoraColors.surface,
-        titleTextStyle: GoogleFonts.playfairDisplay(
+        titleTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 19,
           fontWeight: FontWeight.w700,
           color: LexoraColors.obsidian,

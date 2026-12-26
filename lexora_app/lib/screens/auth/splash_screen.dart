@@ -74,7 +74,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       const SizedBox(width: 10),
                       Text(
                         'LEXORA',
-                        style: GoogleFonts.playfairDisplay(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 4,
@@ -89,7 +89,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   Text(
                     'Your Legal\nCompanion',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.playfairDisplay(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 38,
                       fontWeight: FontWeight.w700,
                       color: LexoraColors.obsidian,

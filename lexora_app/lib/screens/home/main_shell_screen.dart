@@ -244,7 +244,7 @@ class _HomeTab extends StatelessWidget {
                     backgroundColor: LexoraColors.gold,
                     child: Text(
                       (user?.firstName.isNotEmpty == true ? user!.firstName[0] : 'L').toUpperCase(),
-                      style: GoogleFonts.playfairDisplay(
+                      style: GoogleFonts.plusJakartaSans(
                         color: LexoraColors.onGold,
                         fontWeight: FontWeight.w800,
                         fontSize: 19,
@@ -377,7 +377,7 @@ class _HomeTab extends StatelessWidget {
                         isUrdu
                             ? 'ہم آپ کی کیسے مدد کریں؟'
                             : 'How can we\nhelp you today?',
-                        style: GoogleFonts.playfairDisplay(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 27,
                           fontWeight: FontWeight.w700,
                           color: LexoraColors.obsidian,
@@ -454,7 +454,7 @@ class _HomeTab extends StatelessWidget {
                           backgroundColor: LexoraColors.cardDark,
                           child: Text(
                             (user?.firstName.isNotEmpty == true ? user!.firstName[0] : 'L').toUpperCase(),
-                            style: GoogleFonts.playfairDisplay(
+                            style: GoogleFonts.plusJakartaSans(
                               color: LexoraColors.goldBright,
                               fontWeight: FontWeight.w700,
                               fontSize: 15,
@@ -468,38 +468,11 @@ class _HomeTab extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            // Dark Legal Search-to-Ask bar (taps straight into Voice Ask AI)
-            InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: onAskAi,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                decoration: BoxDecoration(
-                  color: LexoraColors.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: LexoraColors.border),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.search_rounded, color: LexoraColors.textMuted, size: 19),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Search legal issues or ask Lexora AI...',
-                        style: GoogleFonts.inter(fontSize: 13, color: LexoraColors.textMuted),
-                      ),
-                    ),
-                    const Icon(Icons.mic_none_rounded, color: LexoraColors.goldBright, size: 19),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
             if (casesProv.error != null) ...[
               LexoraFeedbackBanner.error(casesProv.error!),
               const SizedBox(height: 12),
             ],
-            // Luxury Black & Gold Hero Dossier Card (inspired by image 4!)
+            // Luxury Black & Gold Hero Case Card
             Container(
               width: double.infinity,
               clipBehavior: Clip.antiAlias,
@@ -532,7 +505,7 @@ class _HomeTab extends StatelessWidget {
                           primaryCase != null
                               ? primaryCase.nextActionTitle
                               : 'Reliable Legal\nCase Prep. Always.',
-                          style: GoogleFonts.playfairDisplay(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
                             color: LexoraColors.obsidian,
@@ -589,7 +562,7 @@ class _HomeTab extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(primaryCase != null ? 'Open dossier' : 'Start a case'),
+                                Text(primaryCase != null ? 'Open case file' : 'Start a case'),
                                 const SizedBox(width: 6),
                                 const Icon(Icons.arrow_forward_rounded, size: 16),
                               ],
@@ -603,12 +576,12 @@ class _HomeTab extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            // Practice Areas Icon Row (directly inspired by image 4!)
+            // Case Categories Icon Row
             Row(
               children: [
                 Text(
-                  'Practice Areas',
-                  style: GoogleFonts.playfairDisplay(
+                  'Case Categories',
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     color: LexoraColors.obsidian,
@@ -662,28 +635,6 @@ class _HomeTab extends StatelessWidget {
                   ),
                 );
               }).toList(),
-            ),
-            const SizedBox(height: 22),
-            // How It Works 4-step strip (inspired by image 4!)
-            Text(
-              'How It Works',
-              style: GoogleFonts.playfairDisplay(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: LexoraColors.obsidian,
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Row(
-              children: [
-                _WorkflowStep(Icons.chat_bubble_outline, 'Intake'),
-                _StepConnector(),
-                _WorkflowStep(Icons.document_scanner_outlined, 'Analyze'),
-                _StepConnector(),
-                _WorkflowStep(Icons.timeline_rounded, 'Map'),
-                _StepConnector(),
-                _WorkflowStep(Icons.picture_as_pdf_outlined, 'Report'),
-              ],
             ),
             const SizedBox(height: 22),
             // Lawyer review compact row
@@ -743,7 +694,7 @@ class _HomeTab extends StatelessWidget {
               children: [
                 Text(
                   'Recent Cases',
-                  style: GoogleFonts.playfairDisplay(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     color: LexoraColors.obsidian,
@@ -791,7 +742,7 @@ class _HomeTab extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Pick a practice area above to begin preparing your first legal file.',
+                            'Pick a case category above to begin preparing your first legal file.',
                             style: GoogleFonts.inter(fontSize: 12, color: LexoraColors.textMuted),
                           ),
                         ],
@@ -868,52 +819,6 @@ class _HomeTab extends StatelessWidget {
   }
 }
 
-class _WorkflowStep extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  const _WorkflowStep(this.icon, this.label);
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: LexoraColors.surface,
-            border: Border.all(color: LexoraColors.gold.withValues(alpha: 0.5)),
-          ),
-          child: Icon(icon, size: 19, color: LexoraColors.goldBright),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          label,
-          style: GoogleFonts.inter(fontSize: 11, color: LexoraColors.textMuted),
-        ),
-      ],
-    );
-  }
-}
-
-class _StepConnector extends StatelessWidget {
-  const _StepConnector();
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 18),
-        child: Container(
-          height: 1,
-          color: LexoraColors.gold.withValues(alpha: 0.35),
-        ),
-      ),
-    );
-  }
-}
-
 class _MyCasesTab extends StatefulWidget {
   final VoidCallback onNewCase;
   const _MyCasesTab({required this.onNewCase});
@@ -969,7 +874,7 @@ class _MyCasesTabState extends State<_MyCasesTab> {
               children: [
                 Text(
                   'My Cases',
-                  style: GoogleFonts.playfairDisplay(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 26,
                     fontWeight: FontWeight.w700,
                     color: LexoraColors.obsidian,
@@ -1077,7 +982,7 @@ class _MyCasesTabState extends State<_MyCasesTab> {
                           child: Center(
                             child: Text(
                               c.title.isNotEmpty ? c.title[0].toUpperCase() : 'C',
-                              style: GoogleFonts.playfairDisplay(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
                                 color: LexoraColors.goldBright,
