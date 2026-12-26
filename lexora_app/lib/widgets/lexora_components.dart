@@ -206,13 +206,15 @@ class LexoraSurfaceBox extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
   final Color color;
+  final double radius;
 
   const LexoraSurfaceBox({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(18),
     this.onTap,
     this.color = LexoraColors.surface,
+    this.radius = 22,
   });
 
   @override
@@ -222,8 +224,19 @@ class LexoraSurfaceBox extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: LexoraColors.border),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: color == LexoraColors.surface
+              ? LexoraColors.border.withValues(alpha: 0.7)
+              : Colors.transparent,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: LexoraColors.obsidian.withValues(alpha: 0.035),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: child,
     );
@@ -232,7 +245,7 @@ class LexoraSurfaceBox extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(radius),
         child: content,
       ),
     );

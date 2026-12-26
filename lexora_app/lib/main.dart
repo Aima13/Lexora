@@ -5,6 +5,7 @@ import 'providers/auth_provider.dart';
 import 'providers/case_provider.dart';
 import 'screens/auth/onboarding_screen.dart';
 import 'screens/auth/sign_in_screen.dart';
+import 'screens/auth/sign_up_screen.dart';
 import 'screens/auth/splash_screen.dart';
 import 'screens/home/main_shell_screen.dart';
 
@@ -28,34 +29,35 @@ class LexoraApp extends StatefulWidget {
   State<LexoraApp> createState() => _LexoraAppState();
 }
 
-enum _AppStage { splash, onboarding, signIn, home }
+enum _AppStage { splash, onboarding, signUp, signIn, home }
 
 class _LexoraAppState extends State<LexoraApp> {
   _AppStage _stage = _AppStage.splash;
-
-  void _syncAfterSplash() {
-    final auth = context.read<AuthProvider>();
-    setState(() {
-      if (auth.isAuthenticated) {
-        _stage = _AppStage.home;
-      } else if (!auth.onboardingDone) {
-        _stage = _AppStage.onboarding;
-      } else {
-        _stage = _AppStage.signIn;
-      }
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     Widget screen;
     switch (_stage) {
       case _AppStage.splash:
-        screen = SplashScreen(onReady: _syncAfterSplash);
+        screen = SplashScreen(
+          onAuthenticated: () => setState(() => _stage = _AppStage.home),
+          onGetStarted: () {
+            final auth = context.read<AuthProvider>();
+            setState(() {
+              _stage = auth.onboardingDone ? _AppStage.signUp : _AppStage.onboarding;
+            });
+          },
+          onSignIn: () => setState(() => _stage = _AppStage.signIn),
+        );
         break;
       case _AppStage.onboarding:
         screen = OnboardingScreen(
-          onFinished: () => setState(() => _stage = _AppStage.signIn),
+          onFinished: () => setState(() => _stage = _AppStage.signUp),
+        );
+        break;
+      case _AppStage.signUp:
+        screen = SignUpScreen(
+          onSignedUp: () => setState(() => _stage = _AppStage.home),
         );
         break;
       case _AppStage.signIn:
@@ -65,7 +67,7 @@ class _LexoraAppState extends State<LexoraApp> {
         break;
       case _AppStage.home:
         screen = MainShellScreen(
-          onSignedOut: () => setState(() => _stage = _AppStage.signIn),
+          onSignedOut: () => setState(() => _stage = _AppStage.splash),
         );
         break;
     }

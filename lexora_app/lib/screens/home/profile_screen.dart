@@ -6,6 +6,7 @@ import '../../core/lexora_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/case_provider.dart';
 import '../../widgets/lexora_components.dart';
+import '../admin/admin_dashboard_screen.dart';
 import '../monetization/pricing_screen.dart';
 import 'edit_profile_screen.dart';
 
@@ -18,7 +19,7 @@ Future<void> showLanguageModeSheet(BuildContext context) async {
     context: context,
     backgroundColor: LexoraColors.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (ctx) => SafeArea(
       child: Padding(
@@ -32,13 +33,13 @@ Future<void> showLanguageModeSheet(BuildContext context) async {
               style: GoogleFonts.manrope(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
-                color: LexoraColors.navy,
+                color: LexoraColors.obsidian,
               ),
             ),
             const SizedBox(height: 12),
             ListTile(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(14),
                 side: BorderSide(
                   color: current == 'English' ? LexoraColors.navy : LexoraColors.border,
                 ),
@@ -46,9 +47,8 @@ Future<void> showLanguageModeSheet(BuildContext context) async {
               leading: const Icon(Icons.language, color: LexoraColors.navy),
               title: Text(
                 'English',
-                style: GoogleFonts.manrope(fontWeight: FontWeight.w700, color: LexoraColors.navy),
+                style: GoogleFonts.manrope(fontWeight: FontWeight.w700, color: LexoraColors.obsidian),
               ),
-              subtitle: const Text('Default interface language'),
               trailing: current == 'English'
                   ? const Icon(Icons.check_circle, color: LexoraColors.success)
                   : null,
@@ -60,7 +60,7 @@ Future<void> showLanguageModeSheet(BuildContext context) async {
             const SizedBox(height: 10),
             ListTile(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(14),
                 side: BorderSide(
                   color: current == 'Urdu' ? LexoraColors.navy : LexoraColors.border,
                 ),
@@ -68,9 +68,8 @@ Future<void> showLanguageModeSheet(BuildContext context) async {
               leading: const Icon(Icons.translate, color: LexoraColors.gold),
               title: Text(
                 'اردو (Urdu)',
-                style: GoogleFonts.manrope(fontWeight: FontWeight.w700, color: LexoraColors.navy),
+                style: GoogleFonts.manrope(fontWeight: FontWeight.w700, color: LexoraColors.obsidian),
               ),
-              subtitle: const Text('اردو زبان میں خوش آمدید اور لیبلز'),
               trailing: current == 'Urdu'
                   ? const Icon(Icons.check_circle, color: LexoraColors.success)
                   : null,
@@ -86,16 +85,26 @@ Future<void> showLanguageModeSheet(BuildContext context) async {
   );
 }
 
-class ProfileScreen extends StatelessWidget {
+/// Profile & Settings screen inspired by screenshot 2:
+/// Dark Obsidian Navy profile hero card, rounded white toggle card, server URL card,
+/// pill Log out button, and a **7-tap secret Admin Mode unlock** on the final build footer card.
+class ProfileScreen extends StatefulWidget {
   final VoidCallback onSignedOut;
   const ProfileScreen({super.key, required this.onSignedOut});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  int _adminTapCount = 0;
 
   Future<void> _editServerUrl(BuildContext context) async {
     final ctrl = TextEditingController(text: AppConfig.baseUrl);
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Backend server URL'),
+        title: const Text('Backend Server URL'),
         content: TextField(
           controller: ctrl,
           keyboardType: TextInputType.url,
@@ -108,6 +117,7 @@ class ProfileScreen extends StatelessWidget {
               await AppConfig.setBaseUrl(ctrl.text);
               if (ctx.mounted) Navigator.pop(ctx);
               if (context.mounted) {
+                setState(() {});
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Updated API URL: ${AppConfig.baseUrl}')),
                 );
@@ -120,41 +130,130 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _handleVersionTap() async {
+    final auth = context.read<AuthProvider>();
+    if (auth.user?.role == 'admin') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const AdminDashboardScreen()),
+      );
+      return;
+    }
+
+    _adminTapCount++;
+    final remaining = 7 - _adminTapCount;
+
+    if (remaining > 0) {
+      if (_adminTapCount >= 3) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              duration: const Duration(seconds: 1),
+              content: Text('Tap $remaining more time${remaining == 1 ? "" : "s"} to unlock Admin Mode'),
+            ),
+          );
+      }
+      return;
+    }
+
+    // Reached 7 taps -> reset counter and prompt for server-verified admin passcode
+    _adminTapCount = 0;
+    final codeCtrl = TextEditingController();
+    final submitted = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Activate Admin Mode'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Enter the server admin passcode to activate admin access for this account.',
+              style: GoogleFonts.inter(fontSize: 12.5, color: LexoraColors.textMuted),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: codeCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Admin Passcode',
+                hintText: 'ADMIN_ACCESS_CODE',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Unlock')),
+        ],
+      ),
+    );
+
+    if (submitted == true && mounted) {
+      final ok = await auth.unlockAdmin(codeCtrl.text.trim());
+      if (!mounted) return;
+      if (ok) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Admin Mode activated!')),
+        );
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const AdminDashboardScreen()),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(auth.error ?? 'Could not activate Admin Mode.')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
-    final subtitleMeta = [
-      if (user?.city.isNotEmpty == true) user!.city,
-      if (user?.phone.isNotEmpty == true) user!.phone,
-      if (user?.accountType == 'small_business') 'Small business' else 'Individual',
-    ].join(' · ');
+    final isAdmin = user?.role == 'admin';
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+        padding: const EdgeInsets.fromLTRB(22, 20, 22, 115),
         children: [
           Text(
             user?.isUrdu == true ? 'پروفائل' : 'Profile',
             style: GoogleFonts.manrope(
-              fontSize: 24,
+              fontSize: 28,
               fontWeight: FontWeight.w800,
-              color: LexoraColors.navy,
+              color: LexoraColors.obsidian,
+              letterSpacing: -0.5,
             ),
           ),
           const SizedBox(height: 16),
-          LexoraSurfaceBox(
+          // Obsidian Navy Profile Hero Card (inspired by screenshot 2)
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: LexoraColors.obsidian,
+              borderRadius: BorderRadius.circular(26),
+              boxShadow: [
+                BoxShadow(
+                  color: LexoraColors.obsidian.withValues(alpha: 0.2),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
             child: Row(
               children: [
                 CircleAvatar(
-                  radius: 26,
-                  backgroundColor: LexoraColors.navy,
+                  radius: 28,
+                  backgroundColor: LexoraColors.goldBright,
                   child: Text(
                     (user?.firstName.isNotEmpty == true ? user!.firstName[0] : 'L').toUpperCase(),
                     style: GoogleFonts.manrope(
-                      color: Colors.white,
+                      color: LexoraColors.obsidian,
                       fontWeight: FontWeight.w800,
-                      fontSize: 20,
+                      fontSize: 22,
                     ),
                   ),
                 ),
@@ -166,77 +265,84 @@ class ProfileScreen extends StatelessWidget {
                       Text(
                         user?.fullName ?? 'User',
                         style: GoogleFonts.manrope(
-                          fontSize: 17,
+                          fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: LexoraColors.navy,
+                          color: Colors.white,
                         ),
                       ),
                       Text(
                         user?.email ?? '',
-                        style: GoogleFonts.inter(fontSize: 13, color: LexoraColors.textMuted),
+                        style: GoogleFonts.inter(fontSize: 12.5, color: LexoraColors.onNavyMuted),
                       ),
-                      if (subtitleMeta.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitleMeta,
-                          style: GoogleFonts.inter(fontSize: 11.5, color: LexoraColors.navyLight),
-                        ),
-                      ],
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          LexoraSurfaceBox(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                _ProfileRow(
-                  icon: Icons.person_outline,
-                  title: user?.isUrdu == true ? 'پروفائل میں ترمیم کریں' : 'Edit profile',
-                  subtitle: user?.isUrdu == true
-                      ? 'نام، فون، شہر، اکاؤنٹ قسم اور زبان'
-                      : 'Name, phone, city, account type & language',
-                  onTap: () {
+                IconButton(
+                  tooltip: 'Edit profile',
+                  onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const EditProfileScreen()),
                     );
                   },
+                  icon: const Icon(Icons.edit_outlined, color: LexoraColors.goldBright),
                 ),
-                const Divider(),
-                _ProfileRow(
-                  icon: Icons.language,
-                  title: user?.isUrdu == true ? 'زبان منتخب کریں' : 'Language mode',
-                  subtitle: user?.languageDisplay ?? 'English',
-                  onTap: () => showLanguageModeSheet(context),
-                ),
-                const Divider(),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Grouped Settings Card (white rounded 24px with switches & clean dividers)
+          LexoraSurfaceBox(
+            radius: 24,
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              children: [
                 SwitchListTile(
                   value: user?.notificationsEnabled ?? true,
-                  activeThumbColor: LexoraColors.navy,
-                  secondary: const Icon(Icons.notifications_none, color: LexoraColors.navy),
                   title: Text(
-                    user?.isUrdu == true ? 'اطلاعات' : 'Notifications',
+                    user?.isUrdu == true ? 'اطلاعات' : 'Case alerts & reminders',
                     style: GoogleFonts.manrope(
                       fontWeight: FontWeight.w700,
                       fontSize: 14.5,
-                      color: LexoraColors.navy,
+                      color: LexoraColors.obsidian,
                     ),
-                  ),
-                  subtitle: Text(
-                    (user?.notificationsEnabled ?? true) ? 'Case reminders on' : 'Case reminders off',
-                    style: GoogleFonts.inter(fontSize: 12.5, color: LexoraColors.textMuted),
                   ),
                   onChanged: (v) => auth.updateProfile(notificationsEnabled: v),
                 ),
-                const Divider(),
-                _ProfileRow(
-                  icon: Icons.workspace_premium_outlined,
-                  title: user?.isUrdu == true ? 'سبسکرپشن' : 'Subscription',
-                  subtitle: user?.planDisplay ?? 'Free plan for 10 days',
+                const Divider(indent: 16, endIndent: 16),
+                ListTile(
+                  leading: const Icon(Icons.language, color: LexoraColors.navy),
+                  title: Text(
+                    user?.isUrdu == true ? 'زبان منتخب کریں' : 'Language mode',
+                    style: GoogleFonts.manrope(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                      color: LexoraColors.obsidian,
+                    ),
+                  ),
+                  subtitle: Text(
+                    user?.languageDisplay ?? 'English',
+                    style: GoogleFonts.inter(fontSize: 12.5, color: LexoraColors.textMuted),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: LexoraColors.textMuted),
+                  onTap: () => showLanguageModeSheet(context),
+                ),
+                const Divider(indent: 16, endIndent: 16),
+                ListTile(
+                  leading: const Icon(Icons.workspace_premium_outlined, color: LexoraColors.gold),
+                  title: Text(
+                    user?.isUrdu == true ? 'سبسکرپشن' : 'Subscription',
+                    style: GoogleFonts.manrope(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
+                      color: LexoraColors.obsidian,
+                    ),
+                  ),
+                  subtitle: Text(
+                    user?.planDisplay ?? 'Free plan for 10 days',
+                    style: GoogleFonts.inter(fontSize: 12.5, color: LexoraColors.textMuted),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: LexoraColors.textMuted),
                   onTap: () {
                     Navigator.push(
                       context,
@@ -244,100 +350,178 @@ class ProfileScreen extends StatelessWidget {
                     );
                   },
                 ),
-                const Divider(),
-                _ProfileRow(
-                  icon: Icons.dns_outlined,
-                  title: 'Backend server',
-                  subtitle: AppConfig.baseUrl,
-                  onTap: () => _editServerUrl(context),
-                ),
-                const Divider(),
-                _ProfileRow(
-                  icon: Icons.delete_outline,
-                  title: user?.isUrdu == true ? 'اکاؤنٹ حذف کریں' : 'Delete account',
-                  subtitle: 'Asks for confirmation',
-                  textColor: LexoraColors.danger,
-                  onTap: () async {
-                    final confirm = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: const Text('Delete account?'),
-                        content: const Text(
-                          'This permanently removes your account, cases, documents, and reports from the database.',
-                        ),
-                        actions: [
-                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx, true),
-                            style: TextButton.styleFrom(foregroundColor: LexoraColors.danger),
-                            child: const Text('Delete'),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirm == true) {
-                      final ok = await auth.deleteAccount();
-                      if (ok && context.mounted) {
-                        context.read<CaseProvider>().clear();
-                        onSignedOut();
-                      }
-                    }
-                  },
-                ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          OutlinedButton.icon(
+          const SizedBox(height: 14),
+          // Server URL card (matching screenshot 2)
+          LexoraSurfaceBox(
+            radius: 22,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            onTap: () => _editServerUrl(context),
+            child: Row(
+              children: [
+                const Icon(Icons.code_rounded, color: LexoraColors.navy),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Backend Server URL',
+                        style: GoogleFonts.manrope(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          color: LexoraColors.obsidian,
+                        ),
+                      ),
+                      Text(
+                        AppConfig.baseUrl,
+                        style: GoogleFonts.inter(fontSize: 12, color: LexoraColors.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: LexoraColors.textMuted),
+              ],
+            ),
+          ),
+          if (isAdmin) ...[
+            const SizedBox(height: 14),
+            LexoraSurfaceBox(
+              radius: 22,
+              color: LexoraColors.goldBright,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AdminDashboardScreen()),
+                );
+              },
+              child: Row(
+                children: [
+                  const Icon(Icons.admin_panel_settings_rounded, color: LexoraColors.obsidian),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Open Admin Console',
+                          style: GoogleFonts.manrope(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                            color: LexoraColors.obsidian,
+                          ),
+                        ),
+                        Text(
+                          'Users, cases, reviews & sandbox payments',
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: LexoraColors.obsidian.withValues(alpha: 0.78),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.arrow_forward_rounded, color: LexoraColors.obsidian),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 18),
+          // Rounded dark pill Log out button (matching screenshot 2)
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: LexoraColors.obsidian,
+              minimumSize: const Size(double.infinity, 54),
+            ),
             onPressed: () async {
               await auth.logout();
               if (context.mounted) {
                 context.read<CaseProvider>().clear();
-                onSignedOut();
+                widget.onSignedOut();
               }
             },
-            icon: const Icon(Icons.logout, size: 18),
+            icon: const Icon(Icons.logout_rounded, color: LexoraColors.goldBright, size: 19),
             label: Text(user?.isUrdu == true ? 'لاگ آؤٹ' : 'Log out'),
+          ),
+          const SizedBox(height: 12),
+          // Delete account subtle row
+          Center(
+            child: TextButton(
+              onPressed: () async {
+                final confirm = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: const Text('Delete account?'),
+                    content: const Text(
+                      'This permanently removes your account, cases, documents, and reports.',
+                    ),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        style: TextButton.styleFrom(foregroundColor: LexoraColors.danger),
+                        child: const Text('Delete'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirm == true) {
+                  final ok = await auth.deleteAccount();
+                  if (ok && context.mounted) {
+                    context.read<CaseProvider>().clear();
+                    widget.onSignedOut();
+                  }
+                }
+              },
+              child: Text(
+                'Delete account',
+                style: GoogleFonts.inter(
+                  fontSize: 12.5,
+                  color: LexoraColors.danger,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          // LAST SECTION: Tap 7 times to activate Admin Mode
+          LexoraSurfaceBox(
+            radius: 18,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            onTap: _handleVersionTap,
+            child: Row(
+              children: [
+                const LexoraLogoMark(size: 28),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Lexora LegalTech',
+                        style: GoogleFonts.manrope(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          color: LexoraColors.obsidian,
+                        ),
+                      ),
+                      Text(
+                        isAdmin ? 'Version 1.0.0 · Admin Mode active' : 'Version 1.0.0 (Build 1)',
+                        style: GoogleFonts.inter(fontSize: 11.5, color: LexoraColors.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+                if (isAdmin)
+                  const Icon(Icons.verified_user, color: LexoraColors.success, size: 18),
+              ],
+            ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ProfileRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final Color? textColor;
-
-  const _ProfileRow({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.textColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon, color: textColor ?? LexoraColors.navy),
-      title: Text(
-        title,
-        style: GoogleFonts.manrope(
-          fontSize: 14.5,
-          fontWeight: FontWeight.w700,
-          color: textColor ?? LexoraColors.navy,
-        ),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: GoogleFonts.inter(fontSize: 12.5, color: LexoraColors.textMuted),
-      ),
-      trailing: const Icon(Icons.chevron_right, size: 18, color: LexoraColors.textMuted),
-      onTap: onTap,
     );
   }
 }

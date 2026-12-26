@@ -24,6 +24,7 @@ const env = {
   smtpHost: (process.env.SMTP_HOST || '').trim(),
   paymentMode: (process.env.PAYMENT_MODE || 'sandbox').trim(),
   stripeSecretKey: (process.env.STRIPE_SECRET_KEY || '').trim(),
+  adminAccessCode: (process.env.ADMIN_ACCESS_CODE || '').trim(),
 };
 
 env.isMongoConfigured = Boolean(env.mongodbUri);

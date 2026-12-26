@@ -168,4 +168,23 @@ class AuthProvider extends ChangeNotifier {
       return false;
     }
   }
+
+  Future<bool> unlockAdmin(String passcode) async {
+    _error = null;
+    try {
+      final data = await _api.postJson('/admin/unlock', {'passcode': passcode});
+      if (data['token'] != null) {
+        await _api.saveToken(data['token'].toString());
+      }
+      if (data['user'] is Map) {
+        _user = LexoraUser.fromJson(Map<String, dynamic>.from(data['user'] as Map));
+      }
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _error = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
 }
