@@ -7,9 +7,11 @@ const env = require('../config/env');
 const uploadRoot = path.resolve(process.cwd(), env.uploadDir);
 const docsDir = path.join(uploadRoot, 'documents');
 const reportsDir = path.join(uploadRoot, 'reports');
+const paymentsDir = path.join(uploadRoot, 'payments');
 
 fs.mkdirSync(docsDir, { recursive: true });
 fs.mkdirSync(reportsDir, { recursive: true });
+fs.mkdirSync(paymentsDir, { recursive: true });
 
 const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
@@ -63,4 +65,33 @@ function detectFileType(mimeType, originalName) {
   return 'other';
 }
 
-module.exports = { upload, uploadRoot, docsDir, reportsDir, detectFileType };
+const paymentStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, paymentsDir),
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) ? ext : '.png';
+    cb(null, `proof-${Date.now()}-${crypto.randomBytes(10).toString('hex')}${safeExt}`);
+  },
+});
+
+const uploadPaymentScreenshot = multer({
+  storage: paymentStorage,
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if ((file.mimetype || '').startsWith('image/') || ['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) {
+      return cb(null, true);
+    }
+    cb(new Error('Upload an image screenshot (JPG, PNG, or WEBP).'), false);
+  },
+  limits: { fileSize: env.maxFileSizeMb * 1024 * 1024 },
+});
+
+module.exports = {
+  upload,
+  uploadPaymentScreenshot,
+  uploadRoot,
+  docsDir,
+  reportsDir,
+  paymentsDir,
+  detectFileType,
+};

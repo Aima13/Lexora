@@ -347,21 +347,108 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ),
                         if (payments.isNotEmpty) ...[
                           const SizedBox(height: 16),
-                          _SectionTitle('Sandbox Payments (${payments.length})'),
+                          _SectionTitle('Payment Proofs (${payments.length})'),
                           const SizedBox(height: 8),
-                          LexoraSurfaceBox(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Column(
-                              children: payments.map((p) {
-                                return ListTile(
-                                  dense: true,
-                                  title: Text(p['planLabel'].toString()),
-                                  subtitle: Text('${p['userName']} · ${p['providerReference']}'),
-                                  trailing: Text('Rs. ${p['amount']}'),
-                                );
-                              }).toList(),
-                            ),
-                          ),
+                          ...payments.map((p) {
+                            final st = p['status'].toString();
+                            final pending = st == 'pending_verification';
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: LexoraSurfaceBox(
+                                radius: 14,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            '${p['planLabel']} · ${p['paymentMethod'].toString().toUpperCase()}',
+                                            style: GoogleFonts.manrope(
+                                              fontWeight: FontWeight.w800,
+                                              fontSize: 13.5,
+                                              color: LexoraColors.obsidian,
+                                            ),
+                                          ),
+                                        ),
+                                        Text(
+                                          'Rs. ${p['amount']}',
+                                          style: GoogleFonts.manrope(
+                                            fontWeight: FontWeight.w800,
+                                            color: LexoraColors.navy,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      '${p['userName']} · Ref: ${p['providerReference']}',
+                                      style: GoogleFonts.inter(fontSize: 12, color: LexoraColors.textMuted),
+                                    ),
+                                    if ((p['transactionId'] ?? '').toString().isNotEmpty)
+                                      Text(
+                                        'TRX ID: ${p['transactionId']}',
+                                        style: GoogleFonts.inter(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: LexoraColors.obsidian,
+                                        ),
+                                      ),
+                                    Text(
+                                      'Status: ${st.replaceAll("_", " ")}',
+                                      style: GoogleFonts.inter(
+                                        fontSize: 12,
+                                        color: pending
+                                            ? LexoraColors.warning
+                                            : st == 'approved'
+                                                ? LexoraColors.success
+                                                : LexoraColors.danger,
+                                      ),
+                                    ),
+                                    if (pending) ...[
+                                      const SizedBox(height: 10),
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: LexoraColors.success,
+                                                minimumSize: const Size(0, 38),
+                                              ),
+                                              onPressed: () async {
+                                                await ApiClient.instance.putJson(
+                                                  '/admin/payments/${p['id']}',
+                                                  {'status': 'approved'},
+                                                );
+                                                await _load();
+                                              },
+                                              child: const Text('Approve'),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: OutlinedButton(
+                                              style: OutlinedButton.styleFrom(
+                                                foregroundColor: LexoraColors.danger,
+                                                minimumSize: const Size(0, 38),
+                                              ),
+                                              onPressed: () async {
+                                                await ApiClient.instance.putJson(
+                                                  '/admin/payments/${p['id']}',
+                                                  {'status': 'rejected'},
+                                                );
+                                                await _load();
+                                              },
+                                              child: const Text('Reject'),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
                         ],
                       ],
                     ),

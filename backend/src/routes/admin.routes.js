@@ -143,7 +143,13 @@ router.get('/overview', async (_req, res, next) => {
       payments: payments.map((p) => ({
         id: p._id.toString(),
         userName: p.userId?.fullName || 'User',
+        userEmail: p.userId?.email || '',
         planLabel: p.planLabel,
+        serviceType: p.serviceType,
+        paymentMethod: p.paymentMethod || 'sandbox',
+        transactionId: p.transactionId || '',
+        senderNumber: p.senderNumber || '',
+        screenshotUrl: p.screenshotUrl || '',
         amount: p.amount,
         currency: p.currency,
         status: p.status,
@@ -151,6 +157,47 @@ router.get('/overview', async (_req, res, next) => {
         createdAt: p.createdAt,
       })),
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put('/payments/:paymentId', async (req, res, next) => {
+  try {
+    const action = String(req.body?.status || '').trim();
+    if (!['approved', 'rejected'].includes(action)) {
+      return res.status(400).json({ error: 'Invalid status', message: 'Use approved or rejected.' });
+    }
+
+    const payment = await Payment.findById(req.params.paymentId);
+    if (!payment) {
+      return res.status(404).json({ error: 'Not found', message: 'Payment record not found.' });
+    }
+
+    payment.status = action;
+    if (typeof req.body?.adminNote === 'string') {
+      payment.adminNote = req.body.adminNote.trim().slice(0, 500);
+    }
+    await payment.save();
+
+    if (action === 'approved') {
+      const targetUser = await User.findById(payment.userId);
+      if (targetUser) {
+        if (payment.serviceType === 'premium_plan') {
+          targetUser.subscription.plan = 'premium';
+          targetUser.subscription.status = 'active';
+          targetUser.subscription.startedAt = new Date();
+          targetUser.subscription.expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+          await targetUser.save();
+        } else if (payment.serviceType === 'extra_documents') {
+          targetUser.subscription.extraDocumentCredits =
+            (targetUser.subscription.extraDocumentCredits || 0) + 10;
+          await targetUser.save();
+        }
+      }
+    }
+
+    res.json({ ok: true, payment });
   } catch (err) {
     next(err);
   }

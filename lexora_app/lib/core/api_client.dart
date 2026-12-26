@@ -130,12 +130,13 @@ class ApiClient {
     required String path,
     required String filePath,
     required String fileName,
+    String fieldName = 'file',
     Map<String, dynamic>? fields,
   }) async {
     try {
       final formData = FormData.fromMap({
         ...?fields,
-        'file': await MultipartFile.fromFile(filePath, filename: fileName),
+        fieldName: await MultipartFile.fromFile(filePath, filename: fileName),
       });
       final res = await dio.post(
         path,

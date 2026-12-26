@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/lexora_theme.dart';
-import '../../providers/auth_provider.dart';
 import '../../widgets/lexora_components.dart';
-import 'receipt_screen.dart';
+import 'payment_checkout_screen.dart';
 
-/// Plans & Sandbox Checkout matching `22_Pricing.html`.
+/// Plans screen routing paid selections into EasyPaisa / JazzCash proof checkout.
 class PricingScreen extends StatefulWidget {
   const PricingScreen({super.key});
 
@@ -17,8 +15,8 @@ class PricingScreen extends StatefulWidget {
 
 class _PricingScreenState extends State<PricingScreen> {
   List<Map<String, dynamic>> _plans = [];
+  Map<String, dynamic> _paymentAccounts = {};
   bool _loading = true;
-  bool _busy = false;
   String? _notice;
 
   @override
@@ -33,58 +31,31 @@ class _PricingScreenState extends State<PricingScreen> {
       _plans = ((data['plans'] as List?) ?? [])
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList();
+      if (data['paymentAccounts'] is Map) {
+        _paymentAccounts = Map<String, dynamic>.from(data['paymentAccounts'] as Map);
+      }
       _notice = data['notice']?.toString();
     } catch (_) {}
     if (mounted) setState(() => _loading = false);
-  }
-
-  Future<void> _checkout(Map<String, dynamic> plan) async {
-    final serviceType = plan['serviceType']?.toString();
-    if (serviceType == null) return;
-    final authProvider = context.read<AuthProvider>();
-    setState(() => _busy = true);
-    try {
-      final res = await ApiClient.instance.postJson('/subscription/checkout', {
-        'serviceType': serviceType,
-      });
-      await authProvider.refreshUser();
-      if (!mounted) return;
-      final payment = Map<String, dynamic>.from(res['payment'] as Map);
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ReceiptScreen(
-            planName: (payment['planLabel'] ?? plan['name']).toString(),
-            amountPkr: (payment['amount'] as num?)?.toInt() ?? 0,
-            reference: (payment['providerReference'] ?? 'TEST-0001').toString(),
-          ),
-        ),
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
-      }
-    }
-    if (mounted) setState(() => _busy = false);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: LexoraColors.canvas,
-      appBar: AppBar(title: const Text('Plans')),
+      appBar: AppBar(title: const Text('Subscription Plans')),
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: LexoraColors.navy))
           : ListView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(22),
               children: [
                 Text(
-                  'Sample prices in PKR',
+                  'Pay securely via EasyPaisa or JazzCash',
                   style: GoogleFonts.inter(fontSize: 13.5, color: LexoraColors.textMuted),
                 ),
                 const SizedBox(height: 12),
                 if (_notice != null) ...[
-                  LexoraFeedbackBanner.warning(_notice!),
+                  LexoraFeedbackBanner.info(_notice!),
                   const SizedBox(height: 16),
                 ],
                 ..._plans.map((p) {
@@ -94,6 +65,7 @@ class _PricingScreenState extends State<PricingScreen> {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: LexoraSurfaceBox(
+                      radius: 14,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -105,14 +77,14 @@ class _PricingScreenState extends State<PricingScreen> {
                                   style: GoogleFonts.manrope(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w800,
-                                    color: LexoraColors.navy,
+                                    color: LexoraColors.obsidian,
                                   ),
                                 ),
                               ),
                               Text(
                                 'Rs. $price$period',
                                 style: GoogleFonts.manrope(
-                                  fontSize: 16,
+                                  fontSize: 15.5,
                                   fontWeight: FontWeight.w800,
                                   color: LexoraColors.navy,
                                 ),
@@ -125,11 +97,23 @@ class _PricingScreenState extends State<PricingScreen> {
                             style: GoogleFonts.inter(fontSize: 13, color: LexoraColors.textMuted),
                           ),
                           if (!isFree) ...[
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 14),
                             ElevatedButton(
-                              style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 42)),
-                              onPressed: _busy ? null : () => _checkout(p),
-                              child: const Text('Select (Sandbox checkout)'),
+                              style: ElevatedButton.styleFrom(
+                                minimumSize: const Size(double.infinity, 44),
+                              ),
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => PaymentCheckoutScreen(
+                                      plan: p,
+                                      paymentAccounts: _paymentAccounts,
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: const Text('Pay with EasyPaisa / JazzCash'),
                             ),
                           ],
                         ],
