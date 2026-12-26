@@ -22,6 +22,8 @@ const registerSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter your full name.').max(120),
   email: z.string().trim().email('Enter a complete email address.').toLowerCase(),
   password: z.string().min(8, 'Use at least 8 characters.').max(128),
+  city: z.string().trim().max(60).optional(),
+  accountType: z.enum(['individual', 'small_business']).optional(),
   acceptTerms: z.boolean().optional(),
 });
 
@@ -40,7 +42,7 @@ router.post('/register', requireDb, async (req, res, next) => {
       });
     }
 
-    const { fullName, email, password } = parsed.data;
+    const { fullName, email, password, city, accountType } = parsed.data;
     const existing = await User.findOne({ email });
     if (existing) {
       return res.status(409).json({
@@ -54,6 +56,8 @@ router.post('/register', requireDb, async (req, res, next) => {
       fullName,
       email,
       passwordHash,
+      city: city || '',
+      accountType: accountType || 'individual',
       role: 'user',
       subscription: {
         plan: 'free',

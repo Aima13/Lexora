@@ -80,6 +80,8 @@ class AuthProvider extends ChangeNotifier {
     required String fullName,
     required String email,
     required String password,
+    String city = '',
+    String accountType = 'individual',
     required bool acceptTerms,
   }) async {
     _loading = true;
@@ -90,6 +92,8 @@ class AuthProvider extends ChangeNotifier {
         'fullName': fullName.trim(),
         'email': email.trim(),
         'password': password,
+        if (city.trim().isNotEmpty) 'city': city.trim(),
+        'accountType': accountType,
         'acceptTerms': acceptTerms,
       });
       await _api.saveToken(data['token'].toString());
