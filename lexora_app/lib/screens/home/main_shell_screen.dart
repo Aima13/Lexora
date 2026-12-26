@@ -127,6 +127,36 @@ class _MainShellScreenState extends State<MainShellScreen> {
                   selected: _index == 1,
                   onTap: () => _selectTab(1),
                 ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Tooltip(
+                    message: 'New case',
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: () => _openNewCase(),
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: LexoraColors.gold,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: LexoraColors.gold.withValues(alpha: 0.28),
+                              blurRadius: 10,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.add_rounded,
+                          color: LexoraColors.onGold,
+                          size: 26,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 _NavTabItem(
                   icon: Icons.description_outlined,
                   activeIcon: Icons.description_rounded,
@@ -375,13 +405,14 @@ class _HomeTab extends StatelessWidget {
                     children: [
                       Text(
                         isUrdu
-                            ? 'ہم آپ کی کیسے مدد کریں؟'
-                            : 'How can we\nhelp you today?',
+                            ? 'بکھرے ثبوتوں کو\nمضبوط کیس بنائیں'
+                            : 'Turn scattered proof\ninto a strong case.',
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 27,
+                          fontSize: 24,
                           fontWeight: FontWeight.w700,
                           color: LexoraColors.obsidian,
-                          height: 1.15,
+                          height: 1.18,
+                          letterSpacing: -0.3,
                         ),
                       ),
                       const SizedBox(height: 6),
