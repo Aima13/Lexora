@@ -39,12 +39,11 @@ const fileFilter = (_req, file, cb) => {
   if (ALLOWED_MIME_TYPES.has(file.mimetype) || ALLOWED_EXTENSIONS.has(ext)) {
     return cb(null, true);
   }
-  cb(
-    new Error(
-      'Unsupported file type. Upload PDF, JPG, PNG, WEBP, or TXT files.'
-    ),
-    false
+  const err = new Error(
+    'Unsupported file type. Upload PDF, JPG, PNG, WEBP, or TXT files.'
   );
+  err.statusCode = 400;
+  cb(err, false);
 };
 
 const upload = multer({
@@ -81,7 +80,9 @@ const uploadPaymentScreenshot = multer({
     if ((file.mimetype || '').startsWith('image/') || ['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) {
       return cb(null, true);
     }
-    cb(new Error('Upload an image screenshot (JPG, PNG, or WEBP).'), false);
+    const err = new Error('Upload an image screenshot (JPG, PNG, or WEBP).');
+    err.statusCode = 400;
+    cb(err, false);
   },
   limits: { fileSize: env.maxFileSizeMb * 1024 * 1024 },
 });
