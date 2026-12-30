@@ -27,9 +27,11 @@ async function handleFullAnalysis(req, res, next) {
       runId: result.runId,
       aiMode: result.aiMode,
       aiWarning:
-        result.aiMode !== 'gemini'
-          ? 'Live Gemini AI is not configured on this backend. Timeline, evidence mapping, and gap analysis were built deterministically from your saved case data and documents. Add GEMINI_API_KEY in backend/.env for full generative analysis.'
-          : null,
+        result.aiMode === 'unconfigured'
+          ? 'Live Gemini AI is not configured on this backend. Timeline, evidence mapping, and gap analysis were built deterministically from your saved case data and documents. Add GEMINI_API_KEY in Railway Variables / backend/.env for full generative analysis.'
+          : result.aiMode === 'rule_based_fallback'
+            ? 'Gemini AI was temporarily unavailable during this run (for example, a transient timeout or rate limit). Results were built safely from your saved case data — tap Retry in a moment for full AI analysis.'
+            : null,
       case: result.caseDoc,
       timeline,
       evidence,

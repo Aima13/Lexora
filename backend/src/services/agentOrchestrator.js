@@ -888,6 +888,16 @@ async function runCaseAnalysisPipeline(caseId) {
       },
     });
 
+    // Determine overall AI mode across all Gemini-powered stages (not just Stage 3)
+    const stageModes = [recon.aiMode, evidenceRes.aiMode, gapRes.aiMode];
+    if (stageModes.includes('gemini')) {
+      aiModeUsed = 'gemini';
+    } else if (stageModes.includes('rule_based_fallback')) {
+      aiModeUsed = 'rule_based_fallback';
+    } else {
+      aiModeUsed = 'unconfigured';
+    }
+
     // Save structured analysis clearly distinguishing statements, docs, interpretation, and legal info
     caseDoc.analysis = {
       userStatementsSummary: gapRes.output.userStatementsSummary || '',
