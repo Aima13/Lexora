@@ -241,9 +241,11 @@ async function runIntakeTurn({ caseDoc, userMessage }) {
     intakeComplete: Boolean(data.intakeComplete),
     aiMode: result.aiMode,
     aiWarning:
-      result.aiMode !== 'gemini'
+      result.aiMode === 'unconfigured'
         ? 'Live Gemini AI is not configured on the backend. Using structured intake fallback questions until GEMINI_API_KEY is added.'
-        : null,
+        : result.aiMode === 'rule_based_fallback'
+          ? 'Gemini AI was temporarily unavailable for this message (for example, rate limit or timeout). Saved your answer using structured fallback questions — send your next message to retry Gemini.'
+          : null,
     caseData: await Case.findById(caseDoc._id),
   };
 }
@@ -409,7 +411,9 @@ async function analyzeDocument(docRecord) {
             processingStatus: 'needs_review',
             extractedFacts: {
               summary:
-                'Text was extracted via OCR/PDF parser. Configure GEMINI_API_KEY on the backend for full AI classification and clause interpretation. Please review the extracted text below.',
+                ai.aiMode === 'unconfigured'
+                  ? 'Text was extracted via OCR/PDF parser. Configure GEMINI_API_KEY on the backend for full AI classification and clause interpretation. Please review the extracted text below.'
+                  : 'Text was extracted via OCR/PDF parser, but Gemini was temporarily unavailable during classification. Tap Retry in a moment or review the extracted text below.',
               dates: foundDates,
               names: [],
               amounts: foundAmounts,
@@ -420,7 +424,9 @@ async function analyzeDocument(docRecord) {
                 .filter((l) => l.length > 15)
                 .slice(0, 4),
               inconsistencies: [
-                'AI interpretation unavailable (GEMINI_API_KEY not configured) — extracted text requires manual review.',
+                ai.aiMode === 'unconfigured'
+                  ? 'AI interpretation unavailable (GEMINI_API_KEY not configured) — extracted text requires manual review.'
+                  : 'AI interpretation was temporarily unavailable — extracted text requires manual review or retry.',
               ],
               sourceReferences: [docRecord.originalFileName],
             },

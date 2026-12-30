@@ -74,20 +74,47 @@ async function generateStructuredJson({ systemInstruction, userPrompt, schemaHin
       ? `${userPrompt}\n\nReturn strict JSON matching this structure:\n${schemaHint}`
       : userPrompt;
 
-    const result = await model.generateContent(prompt);
-    const rawText = result.response.text();
-    const parsed = parseJsonResponse(rawText);
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const result = await model.generateContent(prompt);
+        const rawText = result.response.text();
+        const parsed = parseJsonResponse(rawText);
 
-    if (!parsed) {
-      return {
-        ok: false,
-        aiMode: 'gemini',
-        error: 'Model did not return valid JSON.',
-        data: null,
-      };
+        if (!parsed) {
+          lastErr = new Error('Model did not return valid JSON.');
+          if (attempt < 2) {
+            await new Promise((r) => setTimeout(r, 800));
+            continue;
+          }
+          return {
+            ok: false,
+            aiMode: 'gemini',
+            error: lastErr.message,
+            data: null,
+          };
+        }
+
+        return { ok: true, aiMode: 'gemini', data: parsed };
+      } catch (innerErr) {
+        lastErr = innerErr;
+        const msg = String(innerErr?.message || '');
+        const transient = /429|503|500|timeout|overloaded|quota|resource_exhausted|fetch failed/i.test(msg);
+        console.error(`[Gemini] Error (attempt ${attempt}/2):`, msg);
+        if (attempt < 2 && transient) {
+          await new Promise((r) => setTimeout(r, 1500));
+          continue;
+        }
+        break;
+      }
     }
 
-    return { ok: true, aiMode: 'gemini', data: parsed };
+    return {
+      ok: false,
+      aiMode: 'gemini',
+      error: lastErr?.message || 'Gemini request failed.',
+      data: null,
+    };
   } catch (err) {
     console.error('[Gemini] Error:', err.message);
     return {
