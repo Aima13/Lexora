@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import '../../core/app_constants.dart';
 import '../../core/lexora_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/law_watermark_background.dart';
@@ -20,20 +21,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   final _confirmCtrl = TextEditingController();
-  final _cityCtrl = TextEditingController();
+  String? _selectedCity;
   String _accountType = 'individual';
+  String _role = 'user';
   bool _obscure = true;
   bool _acceptTerms = false;
   String? _termsError;
-
-  static const _quickCities = [
-    'Lahore',
-    'Karachi',
-    'Islamabad',
-    'Rawalpindi',
-    'Faisalabad',
-    'Peshawar',
-  ];
 
   @override
   void dispose() {
@@ -41,7 +34,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _emailCtrl.dispose();
     _passCtrl.dispose();
     _confirmCtrl.dispose();
-    _cityCtrl.dispose();
     super.dispose();
   }
 
@@ -58,8 +50,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
       fullName: _nameCtrl.text,
       email: _emailCtrl.text,
       password: _passCtrl.text,
-      city: _cityCtrl.text,
+      city: _selectedCity ?? '',
       accountType: _accountType,
+      role: _role,
       acceptTerms: _acceptTerms,
     );
     if (ok && mounted) {
@@ -189,84 +182,120 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     },
                   ),
                   const SizedBox(height: 14),
-                  _requiredLabel(context, 'Account / Business type'),
+                  _requiredLabel(context, 'I am signing up as'),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
                         child: ChoiceChip(
-                          label: const Center(child: Text('Individual')),
-                          selected: _accountType == 'individual',
+                          label: const Center(child: Text('Client / User')),
+                          selected: _role == 'user',
                           selectedColor: LexoraColors.gold,
                           backgroundColor: LexoraColors.surface,
                           side: BorderSide(
-                            color: _accountType == 'individual'
-                                ? LexoraColors.gold
-                                : LexoraColors.border,
+                            color: _role == 'user' ? LexoraColors.gold : LexoraColors.border,
                           ),
                           labelStyle: GoogleFonts.inter(
                             fontWeight: FontWeight.w700,
-                            color: _accountType == 'individual'
-                                ? LexoraColors.onGold
-                                : LexoraColors.textPrimary,
+                            color: _role == 'user' ? LexoraColors.onGold : LexoraColors.textPrimary,
                           ),
-                          onSelected: (_) => setState(() => _accountType = 'individual'),
+                          onSelected: (_) => setState(() => _role = 'user'),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: ChoiceChip(
-                          label: const Center(child: Text('Small business')),
-                          selected: _accountType == 'small_business',
+                          label: const Center(child: Text('Lawyer (Demo)')),
+                          selected: _role == 'lawyer',
                           selectedColor: LexoraColors.gold,
                           backgroundColor: LexoraColors.surface,
                           side: BorderSide(
-                            color: _accountType == 'small_business'
-                                ? LexoraColors.gold
-                                : LexoraColors.border,
+                            color: _role == 'lawyer' ? LexoraColors.gold : LexoraColors.border,
                           ),
                           labelStyle: GoogleFonts.inter(
                             fontWeight: FontWeight.w700,
-                            color: _accountType == 'small_business'
-                                ? LexoraColors.onGold
-                                : LexoraColors.textPrimary,
+                            color: _role == 'lawyer' ? LexoraColors.onGold : LexoraColors.textPrimary,
                           ),
-                          onSelected: (_) => setState(() => _accountType = 'small_business'),
+                          onSelected: (_) => setState(() => _role = 'lawyer'),
                         ),
                       ),
                     ],
                   ),
+                  if (_role == 'lawyer') ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Demo Lawyer Portal — real bar license verification is pending for production.',
+                      style: GoogleFonts.inter(fontSize: 11.5, color: LexoraColors.goldBright),
+                    ),
+                  ],
+                  if (_role == 'user') ...[
+                    const SizedBox(height: 14),
+                    _requiredLabel(context, 'Account / Business type'),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: ChoiceChip(
+                            label: const Center(child: Text('Individual')),
+                            selected: _accountType == 'individual',
+                            selectedColor: LexoraColors.gold,
+                            backgroundColor: LexoraColors.surface,
+                            side: BorderSide(
+                              color: _accountType == 'individual'
+                                  ? LexoraColors.gold
+                                  : LexoraColors.border,
+                            ),
+                            labelStyle: GoogleFonts.inter(
+                              fontWeight: FontWeight.w700,
+                              color: _accountType == 'individual'
+                                  ? LexoraColors.onGold
+                                  : LexoraColors.textPrimary,
+                            ),
+                            onSelected: (_) => setState(() => _accountType = 'individual'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ChoiceChip(
+                            label: const Center(child: Text('Small business')),
+                            selected: _accountType == 'small_business',
+                            selectedColor: LexoraColors.gold,
+                            backgroundColor: LexoraColors.surface,
+                            side: BorderSide(
+                              color: _accountType == 'small_business'
+                                  ? LexoraColors.gold
+                                  : LexoraColors.border,
+                            ),
+                            labelStyle: GoogleFonts.inter(
+                              fontWeight: FontWeight.w700,
+                              color: _accountType == 'small_business'
+                                  ? LexoraColors.onGold
+                                  : LexoraColors.textPrimary,
+                            ),
+                            onSelected: (_) => setState(() => _accountType = 'small_business'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 14),
                   _requiredLabel(context, 'City'),
                   const SizedBox(height: 6),
-                  TextFormField(
-                    controller: _cityCtrl,
-                    textCapitalization: TextCapitalization.words,
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedCity,
+                    dropdownColor: LexoraColors.surface,
                     decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.location_city_outlined, color: LexoraColors.navy),
-                      hintText: 'e.g. Lahore, Karachi, Islamabad',
+                      prefixIcon: Icon(Icons.location_city_outlined, color: LexoraColors.goldBright),
+                      hintText: 'Select your city',
                     ),
+                    items: kPakistanCities
+                        .map((c) => DropdownMenuItem<String>(value: c, child: Text(c)))
+                        .toList(),
+                    onChanged: (v) => setState(() => _selectedCity = v),
                     validator: (v) {
-                      if (v == null || v.trim().length < 2) return 'Enter your city.';
+                      if (v == null || v.isEmpty) return 'Select your city.';
                       return null;
                     },
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: _quickCities
-                        .map(
-                          (c) => ActionChip(
-                            backgroundColor: _cityCtrl.text == c
-                                ? LexoraColors.goldSoft
-                                : LexoraColors.surface,
-                            side: const BorderSide(color: LexoraColors.border),
-                            label: Text(c, style: GoogleFonts.inter(fontSize: 12)),
-                            onPressed: () => setState(() => _cityCtrl.text = c),
-                          ),
-                        )
-                        .toList(),
                   ),
                   const SizedBox(height: 12),
                   CheckboxListTile(

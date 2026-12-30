@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import '../../core/app_constants.dart';
 import '../../core/lexora_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/lexora_components.dart';
@@ -16,20 +17,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameCtrl;
   late TextEditingController _phoneCtrl;
-  late TextEditingController _cityCtrl;
+  String? _selectedCity;
   late String _language;
   late String _accountType;
   bool _saving = false;
   String? _error;
-
-  static const _quickCities = [
-    'Lahore',
-    'Karachi',
-    'Islamabad',
-    'Rawalpindi',
-    'Faisalabad',
-    'Peshawar',
-  ];
 
   @override
   void initState() {
@@ -37,7 +29,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final user = context.read<AuthProvider>().user;
     _nameCtrl = TextEditingController(text: user?.fullName ?? '');
     _phoneCtrl = TextEditingController(text: user?.phone ?? '');
-    _cityCtrl = TextEditingController(text: user?.city ?? '');
+    final existingCity = user?.city.trim() ?? '';
+    _selectedCity = kPakistanCities.contains(existingCity)
+        ? existingCity
+        : (existingCity.isNotEmpty ? 'Other' : null);
     _language = user?.language == 'Urdu' ? 'Urdu' : 'English';
     _accountType = user?.accountType == 'small_business' ? 'small_business' : 'individual';
   }
@@ -46,7 +41,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void dispose() {
     _nameCtrl.dispose();
     _phoneCtrl.dispose();
-    _cityCtrl.dispose();
     super.dispose();
   }
 
@@ -59,7 +53,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final ok = await context.read<AuthProvider>().updateProfile(
           fullName: _nameCtrl.text.trim(),
           phone: _phoneCtrl.text.trim(),
-          city: _cityCtrl.text.trim(),
+          city: _selectedCity ?? '',
           accountType: _accountType,
           language: _language,
         );
@@ -154,31 +148,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text('City (optional)', style: Theme.of(context).textTheme.labelMedium),
+              Text('City', style: Theme.of(context).textTheme.labelMedium),
               const SizedBox(height: 6),
-              TextFormField(
-                controller: _cityCtrl,
+              DropdownButtonFormField<String>(
+                initialValue: _selectedCity,
+                dropdownColor: LexoraColors.surface,
                 decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.location_city_outlined, color: LexoraColors.navy),
-                  hintText: 'e.g. Lahore, Karachi, Islamabad',
+                  prefixIcon: Icon(Icons.location_city_outlined, color: LexoraColors.goldBright),
+                  hintText: 'Select your city',
                 ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: _quickCities
-                    .map(
-                      (c) => ActionChip(
-                        backgroundColor: _cityCtrl.text == c
-                            ? LexoraColors.goldSoft
-                            : LexoraColors.surface,
-                        label: Text(c, style: GoogleFonts.inter(fontSize: 12)),
-                        side: const BorderSide(color: LexoraColors.border),
-                        onPressed: () => setState(() => _cityCtrl.text = c),
-                      ),
-                    )
+                items: kPakistanCities
+                    .map((c) => DropdownMenuItem<String>(value: c, child: Text(c)))
                     .toList(),
+                onChanged: (v) => setState(() => _selectedCity = v),
               ),
               const SizedBox(height: 18),
               Text('Account type', style: Theme.of(context).textTheme.labelMedium),

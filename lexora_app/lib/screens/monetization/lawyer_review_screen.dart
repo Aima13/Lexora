@@ -21,12 +21,14 @@ class _LawyerReviewScreenState extends State<LawyerReviewScreen> {
   bool _consent = false;
   bool _submitting = false;
   String? _statusMsg;
+  List<Map<String, dynamic>> _existingReviews = [];
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await context.read<CaseProvider>().loadCaseDetail(widget.caseId);
+      await _loadExistingReviews();
       if (mounted) {
         final docs = context.read<CaseProvider>().activeDocuments;
         setState(() {
@@ -36,6 +38,21 @@ class _LawyerReviewScreenState extends State<LawyerReviewScreen> {
         });
       }
     });
+  }
+
+  Future<void> _loadExistingReviews() async {
+    try {
+      final data = await ApiClient.instance.getJson('/review-requests');
+      final all = ((data['reviews'] as List?) ?? [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .where((r) {
+            final c = r['caseId'];
+            final cid = c is Map ? (c['_id']?.toString() ?? '') : (c?.toString() ?? '');
+            return cid == widget.caseId;
+          })
+          .toList();
+      if (mounted) setState(() => _existingReviews = all);
+    } catch (_) {}
   }
 
   Future<void> _submit() async {
@@ -58,6 +75,7 @@ class _LawyerReviewScreenState extends State<LawyerReviewScreen> {
         },
       );
       setState(() => _statusMsg = res['message']?.toString() ?? 'Request submitted.');
+      await _loadExistingReviews();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
@@ -176,6 +194,61 @@ class _LawyerReviewScreenState extends State<LawyerReviewScreen> {
                   )
                 : const Text('Submit Review Request'),
           ),
+          if (_existingReviews.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            Text(
+              'Review Status & Feedback',
+              style: GoogleFonts.manrope(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: LexoraColors.obsidian,
+              ),
+            ),
+            const SizedBox(height: 8),
+            ..._existingReviews.map((r) {
+              final status = r['status']?.toString() ?? 'pending_assignment';
+              final comments = r['comments']?.toString() ?? '';
+              final lawyer = r['lawyerId'];
+              final lawyerName = lawyer is Map ? (lawyer['fullName']?.toString() ?? '') : '';
+              final label = status == 'completed'
+                  ? 'Completed'
+                  : status == 'in_review'
+                      ? 'In review'
+                      : 'Pending assignment';
+              final color = status == 'completed'
+                  ? LexoraColors.success
+                  : status == 'in_review'
+                      ? LexoraColors.goldBright
+                      : LexoraColors.warning;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: LexoraSurfaceBox(
+                  radius: 12,
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      StatusDotLabel(label: label, color: color),
+                      if (lawyerName.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Reviewer: $lawyerName',
+                          style: GoogleFonts.inter(fontSize: 12, color: LexoraColors.textMuted),
+                        ),
+                      ],
+                      if (comments.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          comments,
+                          style: GoogleFonts.inter(fontSize: 13, color: LexoraColors.textPrimary, height: 1.4),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
         ],
       ),
     );

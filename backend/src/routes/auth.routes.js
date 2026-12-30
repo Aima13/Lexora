@@ -24,6 +24,7 @@ const registerSchema = z.object({
   password: z.string().min(8, 'Use at least 8 characters.').max(128),
   city: z.string().trim().max(60).optional(),
   accountType: z.enum(['individual', 'small_business']).optional(),
+  role: z.enum(['user', 'lawyer']).optional(),
   acceptTerms: z.boolean().optional(),
 });
 
@@ -42,7 +43,7 @@ router.post('/register', requireDb, async (req, res, next) => {
       });
     }
 
-    const { fullName, email, password, city, accountType } = parsed.data;
+    const { fullName, email, password, city, accountType, role } = parsed.data;
     const existing = await User.findOne({ email });
     if (existing) {
       return res.status(409).json({
@@ -51,6 +52,8 @@ router.post('/register', requireDb, async (req, res, next) => {
       });
     }
 
+    // Never allow self-registration as admin — only 'user' or 'lawyer' (demo onboarding).
+    const safeRole = role === 'lawyer' ? 'lawyer' : 'user';
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({
       fullName,
@@ -58,9 +61,9 @@ router.post('/register', requireDb, async (req, res, next) => {
       passwordHash,
       city: city || '',
       accountType: accountType || 'individual',
-      role: 'user',
+      role: safeRole,
       subscription: {
-        plan: 'free',
+        plan: safeRole === 'lawyer' ? 'lawyer' : 'free',
         status: 'active',
         extraDocumentCredits: 0,
         startedAt: new Date(),

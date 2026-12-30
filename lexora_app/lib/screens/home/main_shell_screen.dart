@@ -10,6 +10,7 @@ import '../../widgets/lexora_components.dart';
 import '../cases/case_workspace_screen.dart';
 import '../cases/new_case_screen.dart';
 import '../documents/global_documents_screen.dart';
+import '../lawyers/nearby_lawyers_screen.dart';
 import '../monetization/lawyer_review_screen.dart';
 import '../monetization/pricing_screen.dart';
 import 'edit_profile_screen.dart';
@@ -711,6 +712,53 @@ class _HomeTab extends StatelessWidget {
                         ),
                         Text(
                           'Share selected files with explicit consent',
+                          style: GoogleFonts.inter(fontSize: 11.5, color: LexoraColors.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded, color: LexoraColors.goldBright),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            // Nearby lawyers map row (Option 1 — OpenStreetMap + GPS)
+            LexoraSurfaceBox(
+              radius: 14,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const NearbyLawyersScreen()),
+                );
+              },
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: LexoraColors.goldSoft,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: LexoraColors.gold.withValues(alpha: 0.35)),
+                    ),
+                    child: const Icon(Icons.map_outlined, color: LexoraColors.goldBright, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Nearby lawyers & courts',
+                          style: GoogleFonts.manrope(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: LexoraColors.obsidian,
+                          ),
+                        ),
+                        Text(
+                          'Locate public law offices around your area',
                           style: GoogleFonts.inter(fontSize: 11.5, color: LexoraColors.textMuted),
                         ),
                       ],

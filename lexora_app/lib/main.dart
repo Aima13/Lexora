@@ -8,6 +8,7 @@ import 'screens/auth/sign_in_screen.dart';
 import 'screens/auth/sign_up_screen.dart';
 import 'screens/auth/splash_screen.dart';
 import 'screens/home/main_shell_screen.dart';
+import 'screens/lawyer/lawyer_dashboard_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -66,9 +67,14 @@ class _LexoraAppState extends State<LexoraApp> {
         );
         break;
       case _AppStage.home:
-        screen = MainShellScreen(
-          onSignedOut: () => setState(() => _stage = _AppStage.splash),
-        );
+        final role = context.watch<AuthProvider>().user?.role ?? 'user';
+        screen = role == 'lawyer'
+            ? LawyerDashboardScreen(
+                onSignedOut: () => setState(() => _stage = _AppStage.splash),
+              )
+            : MainShellScreen(
+                onSignedOut: () => setState(() => _stage = _AppStage.splash),
+              );
         break;
     }
 
